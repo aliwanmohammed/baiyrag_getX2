@@ -1,8 +1,30 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Barcode scanner (mobile_scanner). Requested at runtime when the scanner opens. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Hardware is optional: Google Play must not hide the app from devices
+         without a camera / GPS (browsing and ordering work without them). -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+    <!-- allowBackup=false: the app stores a session token in the Android
+         Keystore-backed secure storage plus a cart/favorites cache. Restoring
+         that data onto another device would produce undecryptable values
+         (login loops / crashes) and could leak a session. The two rule files
+         below also exclude everything for Android 12+ device-to-device
+         transfer and for legacy full backup. -->
     <application
-        android:label="albayraq_getx_1"
+        android:label="@string/app_name"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/full_backup_content"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -37,6 +59,10 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

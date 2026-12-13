@@ -35,16 +35,25 @@ class ApiEndpoints {
 
   // Favorites
   static const favorites = '/favorites';
+  static String favorite(String id) => '/favorites/$id';
   static String favoriteToggle(String productId) =>
       '/favorites/$productId/toggle';
 
-  static const myOrders = "/my-orders";
+  static const myOrders = '/my-orders';
+
+  // Cart
+  static const cart = '/cart';
+  static String cartItem(String id) => '/cart/$id';
 
   // Profile
   // static const profile = '/profile';
 
   // Notifications
   static const notifications = '/notifications';
+  static String notification(String id) => '/notifications/$id';
+  static String markNotificationRead(String id) =>
+      '/notifications/$id/read';
+  static const markAllNotificationsRead = '/notifications/read-all';
 
   // Content Management
   static const aboutUs = '/about-us';

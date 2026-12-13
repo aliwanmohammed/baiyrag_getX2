@@ -1,8 +1,8 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_shadows.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_shadows.dart';
 import '../../../core/design_system/components/app_icon.dart';
 
 class ProductFavoriteButton extends StatelessWidget {

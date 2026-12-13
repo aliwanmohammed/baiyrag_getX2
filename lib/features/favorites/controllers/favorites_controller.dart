@@ -1,13 +1,15 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'dart:collection';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:get/get.dart';
 import 'dart:convert';
-import 'package:bhm_supermarket/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:kafo_hypermarket/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/models/product_model.dart';
 import '../../products/domain/repositories/product_repository.dart';
 import '../../auth/controllers/auth_controller.dart';
+import '../../../core/services/session_events.dart';
 
 class FavoritesController extends GetxController {
   final FavoritesRepository _repository;
@@ -19,7 +21,38 @@ class FavoritesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    SessionEvents.addUserDataClearedListener(clearUserData);
     _loadFavorites();
+  }
+
+  @override
+  void onClose() {
+    SessionEvents.removeUserDataClearedListener(clearUserData);
+    super.onClose();
+  }
+
+  /// Drops the signed-out user's favorites (memory + local cache).
+  void clearUserData() {
+    _ids.clear();
+    _idsSet.clear();
+    _cache.clear();
+    _favoriteIds.clear();
+    _busy = false;
+    _isLoading = false;
+    _error = null;
+    update();
+    _removeLocalFavorites();
+  }
+
+  Future<void> _removeLocalFavorites() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('favorite_ids');
+      await prefs.remove('favorite_cache');
+    } catch (e, stackTrace) {
+      debugPrint('[FavoritesController] local clear error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   bool _busy = false;
@@ -36,7 +69,7 @@ class FavoritesController extends GetxController {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
-  List<String> get ids => List.unmodifiable(_ids);
+  List<String> get ids => UnmodifiableListView(_ids);
   List<ProductModel> get products =>
       _ids.map((id) => _cache[id]).whereType<ProductModel>().toList();
 
@@ -120,24 +153,42 @@ class FavoritesController extends GetxController {
       // unit prices. Since price belongs to the unit, hydrate such products
       // from the canonical product endpoint before exposing them to the UI.
       final products = response.data!;
-      final hydrated = await Future.wait(
-        products.map((product) async {
-          final hasUsableUnitPrice = product.units.any(
-            (unit) => unit.price > 0 || unit.finalPrice > 0,
-          );
+      // Hydrate lightweight favorites in bounded batches instead of firing
+      // one request per product concurrently. This keeps server/client load
+      // predictable while preserving the original product order.
+      final hydrated = <ProductModel>[];
+      const batchSize = 6;
 
-          if (product.units.isNotEmpty && hasUsableUnitPrice) {
+      for (var start = 0; start < products.length; start += batchSize) {
+        final end = (start + batchSize).clamp(0, products.length);
+        final batch = products.sublist(start, end);
+
+        final hydratedBatch = await Future.wait(
+          batch.map((product) async {
+            final hasUsableUnitPrice = product.units.any(
+              (unit) => unit.price > 0 || unit.finalPrice > 0,
+            );
+
+            if (product.units.isNotEmpty && hasUsableUnitPrice) {
+              return product;
+            }
+
+            final detail = await _productRepository.getProductById(product.id);
+            if (detail.isSuccess && detail.data != null) {
+              return detail.data!.copyWith(favoriteId: product.favoriteId);
+            }
+
             return product;
-          }
+          }),
+        );
 
-          final detail = await _productRepository.getProductById(product.id);
-          if (detail.isSuccess && detail.data != null) {
-            return detail.data!.copyWith(favoriteId: product.favoriteId);
-          }
+        hydrated.addAll(hydratedBatch);
+      }
 
-          return product;
-        }),
-      );
+      // The user may have logged out while favorites were being hydrated.
+      if (!_auth.isLoggedIn) {
+        return;
+      }
 
       for (final product in hydrated) {
         _ids.add(product.id);
@@ -164,60 +215,55 @@ class FavoritesController extends GetxController {
     if (!_auth.isLoggedIn) {
       return;
     }
-    // ===== حذف من المفضلة =====
     if (_busy) return;
 
     _busy = true;
-    if (_idsSet.contains(productId)) {
-      final favoriteId = _favoriteIds[productId];
+    try {
+      // ===== حذف من المفضلة =====
+      if (_idsSet.contains(productId)) {
+        final favoriteId = _favoriteIds[productId];
 
-      _ids.remove(productId);
-      _idsSet.remove(productId);
+        _ids.remove(productId);
+        _idsSet.remove(productId);
+        _cache.remove(productId);
 
-      _cache.remove(productId);
+        update();
+        await _saveFavorites();
 
+        if (favoriteId != null) {
+          final response = await _repository.removeFavorite(
+            favoriteId: favoriteId,
+          );
+
+          if (response.isSuccess) {
+            await loadFromServer();
+          } else {
+            _ids.add(productId);
+            _idsSet.add(productId);
+            await _saveFavorites();
+            update();
+          }
+        }
+        return;
+      }
+
+      // ===== إضافة للمفضلة =====
+      _ids.add(productId);
+      _idsSet.add(productId);
       update();
 
-      await _saveFavorites();
+      await _loadProduct(productId);
 
-      if (favoriteId != null) {
-        final response = await _repository.removeFavorite(
-          favoriteId: favoriteId,
-        );
+      final response = await _repository.addFavorite(productId: productId);
 
-        if (response.isSuccess) {
-          await loadFromServer();
-        } else {
-          _ids.remove(productId);
-          _idsSet.remove(productId);
-          _cache.remove(productId);
-
-          await _saveFavorites();
-
-          update();
-        }
+      // Server remains the source of truth after either outcome.
+      await loadFromServer();
+      if (!response.isSuccess) {
+        // loadFromServer above restores the persisted/server state.
       }
+    } finally {
       _busy = false;
-      return;
     }
-
-    // ===== إضافة للمفضلة =====
-
-    _ids.add(productId);
-    _idsSet.add(productId);
-
-    update();
-
-    await _loadProduct(productId);
-
-    final response = await _repository.addFavorite(productId: productId);
-
-    if (response.isSuccess) {
-      await loadFromServer();
-    } else {
-      await loadFromServer();
-    }
-    _busy = false;
   }
 
   Future<void> _loadProduct(String id) async {

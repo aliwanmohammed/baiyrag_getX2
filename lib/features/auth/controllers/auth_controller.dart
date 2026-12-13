@@ -1,8 +1,9 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:get/get.dart';
-import 'package:bhm_supermarket/app/router/app_routes.dart';
+import 'package:kafo_hypermarket/app/router/app_routes.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/services/session_events.dart';
 import '../domain/repositories/auth_repository.dart';
 import '../models/user_model.dart';
 
@@ -26,6 +27,33 @@ class AuthController extends GetxController {
     return path ?? AppRoutes.home;
   }
 
+  @override
+  void onInit() {
+    super.onInit();
+    // The network layer reports an unrecoverable 401 through this hook.
+    SessionEvents.onSessionExpired = handleSessionExpired;
+  }
+
+  @override
+  void onClose() {
+    if (SessionEvents.onSessionExpired == handleSessionExpired) {
+      SessionEvents.onSessionExpired = null;
+    }
+    super.onClose();
+  }
+
+  /// Called when the stored session is dead (refresh failed / repeated 401).
+  ///
+  /// Storage was already cleared by the interceptor; this brings the in-memory
+  /// auth state in line so the router guard stops treating the user as signed
+  /// in, and drops every piece of user-scoped data.
+  void handleSessionExpired() {
+    _user = null;
+    _pendingRedirect = null;
+    SessionEvents.notifyUserDataCleared();
+    update();
+  }
+
   UserModel? get user => _user;
   bool get isLoading => _isLoading;
   bool get isLoggedIn => _user != null;
@@ -43,12 +71,21 @@ class AuthController extends GetxController {
 
     try {
       _user = await _repository.loadStoredUser();
-      debugPrint('RESTORED USER => ${_user?.email}');
-      debugPrint('ROLE => ${_user?.role}');
-      _sessionInitialized = true;
-      update();
+      if (_user != null) {
+        debugPrint('[AuthController] session restored for role=${_user!.role}');
+      }
+    } catch (error, stackTrace) {
+      // Session restoration must never leave the router waiting on splash
+      // forever if secure storage or the repository fails unexpectedly.
+      // A failed restore is treated as an anonymous session for this launch;
+      // the normal login flow remains available.
+      debugPrint('[AuthController] session restore failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      _user = null;
     } finally {
+      _sessionInitialized = true;
       _sessionInitializing = false;
+      update();
     }
   }
 
@@ -119,9 +156,20 @@ class AuthController extends GetxController {
   }
 
   Future<void> logout() async {
-    await _repository.logout();
-    _user = null;
-    update();
+    try {
+      await _repository.logout();
+    } catch (error, stackTrace) {
+      // Logout is still completed locally when the server is unavailable.
+      debugPrint('[AuthController] remote logout failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      _user = null;
+      _pendingRedirect = null;
+      // Never leave the previous user's cart/orders/addresses/favorites in
+      // memory (or in local cache) for the next person on this device.
+      SessionEvents.notifyUserDataCleared();
+      update();
+    }
   }
 
   void _setLoading(bool value) {

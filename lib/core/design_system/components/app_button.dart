@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../tokens/app_sizes.dart';
 
@@ -14,6 +15,7 @@ class AppButton extends StatelessWidget {
   final AppButtonSize size;
   final AppButtonState state;
   final Widget? icon;
+  final bool expand;
 
   const AppButton({
     super.key,
@@ -23,6 +25,7 @@ class AppButton extends StatelessWidget {
     this.size = AppButtonSize.medium,
     this.state = AppButtonState.defaultState,
     this.icon,
+    this.expand = true,
   });
 
   @override
@@ -44,7 +47,12 @@ class AppButton extends StatelessWidget {
         break;
     }
 
-    final effectiveOnPressed = (isDisabled || isLoading) ? null : onPressed;
+    final effectiveOnPressed = (isDisabled || isLoading)
+        ? null
+        : () {
+            HapticFeedback.lightImpact();
+            onPressed?.call();
+          };
     final content = isLoading
         ? const SizedBox(
             width: 20,
@@ -63,10 +71,20 @@ class AppButton extends StatelessWidget {
     Widget button;
     switch (variant) {
       case AppButtonVariant.primary:
-      case AppButtonVariant.secondary:
-        // Relies on ElevatedButtonTheme defined in AppTheme
         button = ElevatedButton(
           onPressed: effectiveOnPressed,
+          child: content,
+        );
+        break;
+      case AppButtonVariant.secondary:
+        final scheme = Theme.of(context).colorScheme;
+        button = ElevatedButton(
+          onPressed: effectiveOnPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: scheme.secondaryContainer,
+            foregroundColor: scheme.onSecondaryContainer,
+            elevation: 0,
+          ),
           child: content,
         );
         break;
@@ -85,7 +103,7 @@ class AppButton extends StatelessWidget {
     }
 
     return SizedBox(
-      width: double.infinity,
+      width: expand ? double.infinity : null,
       height: height,
       child: button,
     );

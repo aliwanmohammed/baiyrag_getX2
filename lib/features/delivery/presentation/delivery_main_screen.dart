@@ -1,9 +1,9 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import '../../../core/design_system/components/app_floating_navigation.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'delivery_home_screen.dart';
 import 'delivery_history_screen.dart';
 import 'delivery_profile_screen.dart';
-import 'delivery_earnings_screen.dart';
 import '../../../core/design_system/components/app_icon.dart';
 
 class DeliveryMainScreen extends StatefulWidget {
@@ -18,38 +18,48 @@ class _DeliveryMainScreenState extends State<DeliveryMainScreen> {
   final _screens = [
     DeliveryHomeScreen(),
     DeliveryHistoryScreen(),
-    DeliveryEarningsScreen(),
     DeliveryProfileScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _screens[_index],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
-        selectedItemColor: Theme.of(context).colorScheme.primary,
-        type: BottomNavigationBarType.fixed,
-        items: [
-          BottomNavigationBarItem(
-            icon: AppIcon(Icons.home_outlined, size: AppIconSize.medium),
-            label: lang.t('home'),
+      extendBody: true,
+      body: Stack(children: [
+        IndexedStack(index: _index, children: _screens),
+        Positioned(
+          left: 14,
+          right: 14,
+          bottom: MediaQuery.of(context).viewPadding.bottom + 12,
+          child: AppFloatingNavigation(
+            index: _index,
+            onTap: (i) => setState(() => _index = i),
+            items: [
+              BottomNavigationBarItem(
+                icon:
+                    const AppIcon(Icons.home_rounded, size: AppIconSize.medium),
+                activeIcon: const AppIcon(Icons.home_outlined,
+                    size: AppIconSize.medium),
+                label: lang.t('home'),
+              ),
+              BottomNavigationBarItem(
+                icon: const AppIcon(Icons.history_rounded,
+                    size: AppIconSize.medium),
+                activeIcon: const AppIcon(Icons.history_outlined,
+                    size: AppIconSize.medium),
+                label: lang.t('history'),
+              ),
+              BottomNavigationBarItem(
+                icon: const AppIcon(Icons.person_rounded,
+                    size: AppIconSize.medium),
+                activeIcon: const AppIcon(Icons.person_outline_rounded,
+                    size: AppIconSize.medium),
+                label: lang.t('profile'),
+              ),
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: AppIcon(Icons.history_outlined, size: AppIconSize.medium),
-            label: lang.t('history'),
-          ),
-          BottomNavigationBarItem(
-            icon: AppIcon(Icons.attach_money, size: AppIconSize.medium),
-            label: lang.t('my_earnings'),
-          ),
-          BottomNavigationBarItem(
-            icon: AppIcon(Icons.person_outline, size: AppIconSize.medium),
-            label: lang.t('profile'),
-          ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }

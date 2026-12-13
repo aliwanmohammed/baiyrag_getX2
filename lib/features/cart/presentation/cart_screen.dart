@@ -1,16 +1,18 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/core/widgets/app_page_header.dart';
-import 'package:bhm_supermarket/features/navigation/controllers/navigation_controller.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_layout.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/widgets/app_page_header.dart';
+import 'package:kafo_hypermarket/features/navigation/controllers/navigation_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
 import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../app/router/app_routes.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
 import '../../../core/design_system/components/feedback/app_empty_state.dart';
 import '../../../core/design_system/components/feedback/app_error_state.dart';
@@ -122,7 +124,8 @@ class _CartScreenState extends State<CartScreen> {
               ),
               label: Text(
                 lang.t('clear'),
-                style: TextStyle(color: colorScheme.error, fontSize: 13),
+                style: TextStyle(
+                    color: colorScheme.error, fontSize: AppVisualFontSizes.n13),
               ),
             ),
         ],
@@ -155,10 +158,8 @@ class _CartScreenState extends State<CartScreen> {
                   // Items list
                   Expanded(
                     child: ListView.builder(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.sm,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppLayout.floatingNavClearance),
                       itemCount: cart.items.length + giftRewards.length,
                       itemBuilder: (context, index) {
                         if (index >= cart.items.length) {
@@ -188,14 +189,15 @@ class _CartScreenState extends State<CartScreen> {
 
                   // Summary card
                   Container(
-                    margin: EdgeInsets.all(AppSpacing.md),
+                    margin: const EdgeInsets.fromLTRB(
+                        AppSpacing.md, AppSpacing.md, AppSpacing.md, AppLayout.floatingNavClearance),
                     padding: EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
                       color: colorScheme.surface,
                       borderRadius: BorderRadius.circular(AppRadius.xl),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black
+                          color: AppMaterialColors.black
                               .withValues(alpha: 0.06), // Intentional shadow
                           blurRadius: 20,
                           offset: Offset(0, -4),
@@ -204,23 +206,25 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                     child: Column(
                       children: [
-                        _SummaryRow(
-                          lang.t('subtotal'),
-                          '${cart.originalSubtotal.toStringAsFixed(0)} ر.ي',
-                        ),
+                        // The breakdown is only useful when a discount exists;
+                        // otherwise it just repeats the total below.
                         if (cart.offerDiscount > 0) ...[
+                          _SummaryRow(
+                            lang.t('subtotal'),
+                            '${cart.originalSubtotal.toStringAsFixed(0)} ر.ي',
+                          ),
                           SizedBox(height: AppSpacing.xs),
                           _SummaryRow(
                             lang.t('discount'),
                             '-${cart.offerDiscount.toStringAsFixed(0)} ر.ي',
                             valueColor: AppColors.success,
                           ),
+                          Padding(
+                            padding:
+                                EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                            child: Divider(),
+                          ),
                         ],
-                        Padding(
-                          padding:
-                              EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                          child: Divider(),
-                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [

@@ -1,48 +1,77 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
-migrate_working_dir/
-
-# IntelliJ related
-*.iml
-*.ipr
-*.iws
-.idea/
-
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# ───────────── Flutter / Dart ─────────────
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
 /build/
 /coverage/
+*.log
+*.class
+*.lock.bak
 
-# Symbolication related
-app.*.symbols
+# Generated / tool state
+**/generated_plugin_registrant.*
+.fvm/
+.metadata.bak
 
-# Obfuscation related
-app.*.map.json
+# ───────────── IDE ─────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
 
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
+# ───────────── Android ─────────────
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/**/GeneratedPluginRegistrant.java
+android/.cxx/
 
-# Widget Preview related
-.widget_preview/
+# ───────────── iOS / macOS ─────────────
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/app.flx
+ios/Flutter/app.zip
+ios/Flutter/flutter_assets/
+ios/ServiceDefinitions.json
+ios/Runner/GeneratedPluginRegistrant.*
+**/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM*
+
+# ───────────── SECRETS — NEVER COMMIT ─────────────
+# Android signing
+android/key.properties
+key.properties
+*.jks
+*.keystore
+android/app/*.jks
+android/app/*.keystore
+# Apple signing / App Store Connect API keys / provisioning
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+AuthKey_*.p8
+# Local environment files
+.env
+.env.*
+*.env
+# Debug symbols produced by --split-debug-info (keep them OUTSIDE git,
+# but archive them for every release you ship)
+/build/symbols/

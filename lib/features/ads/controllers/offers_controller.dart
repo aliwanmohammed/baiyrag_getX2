@@ -1,4 +1,4 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 
@@ -87,15 +87,19 @@ class OffersController extends GetxController {
           continue;
         }
 
-        final giftCount = (line.quantity ~/ buyQuantity) * gift.quantity;
-        if (giftCount == 0) continue;
+        // The backend currently grants the gift quantity defined by the offer
+        // once the purchase threshold is reached. The cart must mirror that
+        // contract instead of multiplying the gift by the purchased quantity.
+        if (line.quantity < buyQuantity) continue;
 
         final key = '${offer.id}:${gift.productId}:${gift.unitId}';
-        final previous = rewards[key];
-        rewards[key] = GiftRewardModel(
-          offerId: offer.id,
-          gift: gift,
-          quantity: (previous?.quantity ?? 0) + giftCount,
+        rewards.putIfAbsent(
+          key,
+          () => GiftRewardModel(
+            offerId: offer.id,
+            gift: gift,
+            quantity: gift.quantity,
+          ),
         );
       }
     }

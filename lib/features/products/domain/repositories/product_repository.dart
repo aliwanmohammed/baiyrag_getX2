@@ -1,5 +1,5 @@
 import '../../../../core/pagination/pagination_meta.dart';
-import 'package:bhm_supermarket/core/models/product_model.dart';
+import 'package:kafo_hypermarket/core/models/product_model.dart';
 import '../../../../core/network/api_response.dart';
 import '../../models/product_upsert_request.dart';
 

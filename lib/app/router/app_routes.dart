@@ -5,15 +5,11 @@ class AppRoutes {
   static const splash = '/';
   static const onboarding = '/onboarding';
   static const login = '/login';
-  static const password = "/password";
   static const register = '/register';
-  static const otp = '/otp';
   static const home = '/home';
   static const search = '/search';
   static const categories = '/categories';
-  static const cart = '/cart';
   static const orders = '/orders';
-  static const myOrders = "/my-orders";
   static const orderDetails = "/orders/details";
   static const profile = '/profile';
   static const checkout = '/checkout';
@@ -23,6 +19,9 @@ class AppRoutes {
   static const settings = '/settings';
   static const orderSuccess = '/order-success';
   static const scanner = '/scanner';
+  static const points = '/points';
+  static const ads = '/ads';
+  static const adDetails = '/ads/details';
 
   // Static Info
   static const aboutUs = '/about-us';
@@ -33,9 +32,8 @@ class AppRoutes {
 
   // Admin Reports
   static const adminReports = '/admin/reports';
+  static const adminProfile = '/admin/profile';
 
   // Delivery Driver
-  static const deliveryLogin = '/delivery/login';
   static const deliveryHome = '/delivery/home';
-  static const deliveryEarnings = '/delivery/earnings';
 }

@@ -1,13 +1,14 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../app/router/app_routes.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
 
 class OrderSuccessScreen extends StatefulWidget {
@@ -60,8 +61,8 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                Color(0xFFE8F8F0),
-                Color(0xFFE3F4FB)
+                AppVisualColors.cFFE8F8F0,
+                AppVisualColors.cFFE3F4FB
               ], // INTENTIONAL VISUAL EXCEPTION
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -102,7 +103,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                             ),
                             child: Icon(
                               Icons.check_rounded,
-                              color: Colors.white,
+                              color: AppMaterialColors.white,
                               size: 60,
                             ),
                           ),
@@ -125,36 +126,41 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                             textAlign: TextAlign.center,
                           ),
                           SizedBox(height: 12),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: AppSpacing.lg,
-                              vertical: AppSpacing.sm,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colorScheme.surface,
-                              borderRadius: BorderRadius.circular(AppRadius.md),
-                              border:
-                                  Border.all(color: colorScheme.outlineVariant),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.receipt_long_outlined,
-                                  size: 18,
-                                  color: colorScheme.primary,
+                          // Show the number only when the server returned one
+                          // (never invent a placeholder like "0000").
+                          if (widget.orderNumber.trim().isNotEmpty) ...[
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.lg,
+                                  vertical: AppSpacing.sm,
                                 ),
-                                SizedBox(width: AppSpacing.sm),
-                                Text(
-                                  lang.t('order_number_widget'),
-                                  style: AppTypography.bodyLarge.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(AppRadius.md),
+                                  border:
+                                      Border.all(color: colorScheme.outlineVariant),
                                 ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: AppSpacing.md),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.receipt_long_outlined,
+                                      size: 18,
+                                      color: colorScheme.primary,
+                                    ),
+                                    SizedBox(width: AppSpacing.sm),
+                                    Text(
+                                      lang.t('order_number_widget',
+                                          {'number': widget.orderNumber.trim()}),
+                                      style: AppTypography.bodyLarge.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(height: AppSpacing.md),
+                          ],
                           Text(
                             lang.t('order_contact_hint'),
                             textAlign: TextAlign.center,

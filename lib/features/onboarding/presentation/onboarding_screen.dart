@@ -1,13 +1,14 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/localization/language_controller.dart';
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import '../../../app/router/app_routes.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import '../controllers/onboarding_controller.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
@@ -39,7 +40,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   // Current page
   // ============================================================
 
-  int _currentPage = 0;
+  OnboardingController get controller => Get.find<OnboardingController>();
+
+  int get _currentPage => controller.currentPage;
 
   // ============================================================
   // Onboarding data
@@ -135,13 +138,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   // ============================================================
 
   Future<void> _completeOnboarding(String targetRoute) async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setBool('onboarding_completed', true);
-
+    final route = await controller.complete(targetRoute: targetRoute);
     if (!mounted) return;
-
-    context.go(targetRoute);
+    context.go(route);
   }
 
   // ============================================================
@@ -182,9 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   void _onPageChanged(int page) {
     if (!mounted) return;
 
-    setState(() {
-      _currentPage = page;
-    });
+    controller.setPage(page);
 
     // Restart page animation
     _animationController.reset();
@@ -198,7 +195,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   Widget build(BuildContext context) {
     return GetBuilder<LanguageController>(
-      builder: (_) => _buildWithLanguage(context),
+      builder: (_) => GetBuilder<OnboardingController>(
+        builder: (_) => _buildWithLanguage(context),
+      ),
     );
   }
 
@@ -487,7 +486,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             color: isActive
                 ? colorScheme.primary
                 : colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppVisualRadii.n20),
           ),
         );
       }),

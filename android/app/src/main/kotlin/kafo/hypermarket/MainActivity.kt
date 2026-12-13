@@ -1,4 +1,4 @@
-package com.example.albayraq_getx_1
+package kafo.hypermarket
 
 import io.flutter.embedding.android.FlutterActivity
 

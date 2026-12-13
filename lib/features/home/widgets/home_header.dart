@@ -1,12 +1,14 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
 
 import '../../../app/router/app_routes.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../auth/controllers/auth_controller.dart';
+import '../../notifications/controllers/notification_controller.dart';
 
 class HomeHeader extends StatelessWidget {
   final bool isOverlay;
@@ -20,18 +22,20 @@ class HomeHeader extends StatelessWidget {
 
   Widget _buildGetX0(BuildContext context) {
     final user = Get.find<AuthController>().user;
-    final textColor =
-        isOverlay ? Colors.white : Theme.of(context).colorScheme.onSurface;
+    final textColor = isOverlay
+        ? AppMaterialColors.white
+        : Theme.of(context).colorScheme.onSurface;
     final hintColor = isOverlay
-        ? Colors.white.withValues(alpha: 0.90)
+        ? AppMaterialColors.white.withValues(alpha: 0.90)
         : Theme.of(context).colorScheme.onSurfaceVariant;
 
-    return SizedBox(
-      height: 56,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
       child: Row(
         children: [
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -43,11 +47,13 @@ class HomeHeader extends StatelessWidget {
                       style: AppTypography.labelMedium.copyWith(
                         color: hintColor,
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppVisualFontSizes.n13,
+                        height: 1.2,
                         shadows: isOverlay
                             ? [
                                 Shadow(
-                                  color: Colors.black.withValues(alpha: 0.45),
+                                  color: AppMaterialColors.black
+                                      .withValues(alpha: 0.45),
                                   blurRadius: 6,
                                   offset: Offset(0, 1),
                                 ),
@@ -58,7 +64,10 @@ class HomeHeader extends StatelessWidget {
                     SizedBox(width: 4),
                     Text(
                       '👋',
-                      style: TextStyle(fontSize: 13),
+                      style: TextStyle(
+                        fontSize: AppVisualFontSizes.n13,
+                        height: 1.2,
+                      ),
                     ),
                   ],
                 ),
@@ -69,13 +78,14 @@ class HomeHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.headlineMedium.copyWith(
                     fontWeight: FontWeight.w900,
-                    fontSize: 24,
+                    fontSize: AppVisualFontSizes.n24,
                     color: textColor,
                     height: 1.15,
                     shadows: isOverlay
                         ? [
                             Shadow(
-                              color: Colors.black.withValues(alpha: 0.50),
+                              color: AppMaterialColors.black
+                                  .withValues(alpha: 0.50),
                               blurRadius: 8,
                               offset: Offset(0, 2),
                             ),
@@ -86,11 +96,26 @@ class HomeHeader extends StatelessWidget {
               ],
             ),
           ),
-          _HeaderIconButton(
-            icon: Icons.notifications_none_rounded,
-            hasBadge: true,
-            onTap: () => context.push(AppRoutes.notifications),
-          ),
+          if (user == null)
+            _HeaderIconButton(
+              icon: Icons.notifications_none_rounded,
+              hasBadge: false,
+              onTap: () => context.push(AppRoutes.notifications),
+            )
+          else
+            GetBuilder<NotificationController>(
+              initState: (_) {
+                // Silent refresh so the dot reflects the real unread count.
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  Get.find<NotificationController>().load(showLoading: false);
+                });
+              },
+              builder: (notifications) => _HeaderIconButton(
+                icon: Icons.notifications_none_rounded,
+                hasBadge: notifications.unreadCount > 0,
+                onTap: () => context.push(AppRoutes.notifications),
+              ),
+            ),
         ],
       ),
     );
@@ -111,19 +136,19 @@ class _HeaderIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: AppMaterialColors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppVisualRadii.n14),
         onTap: onTap,
         child: Container(
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
+            color: AppMaterialColors.white,
+            borderRadius: BorderRadius.circular(AppVisualRadii.n14),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
+                color: AppMaterialColors.black.withValues(alpha: 0.08),
                 blurRadius: 10,
                 offset: Offset(0, 3),
               ),
@@ -136,7 +161,7 @@ class _HeaderIconButton extends StatelessWidget {
               AppIcon(
                 Icons.notifications_none_rounded,
                 size: AppIconSize.small,
-                color: Color(0xFF1E1E1E),
+                color: AppVisualColors.cFF1E1E1E,
               ),
               if (hasBadge)
                 Positioned(
@@ -146,7 +171,7 @@ class _HeaderIconButton extends StatelessWidget {
                     width: 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: Color(0xFFFF3B30),
+                      color: AppVisualColors.cFFFF3B30,
                       shape: BoxShape.circle,
                     ),
                   ),

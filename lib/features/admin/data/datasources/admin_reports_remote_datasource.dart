@@ -1,3 +1,4 @@
+import '../../../../core/api/api_endpoints.dart';
 import 'package:dio/dio.dart';
 import '../../models/admin_reports_model.dart';
 
@@ -11,7 +12,7 @@ class AdminReportsRemoteDataSource {
     String? to,
   }) async {
     final response = await dio.get(
-      '/reports/sales',
+      ApiEndpoints.reportsSales,
       queryParameters: _dateParams(from, to),
     );
 
@@ -21,7 +22,7 @@ class AdminReportsRemoteDataSource {
   }
 
   Future<CustomersReport> getCustomers() async {
-    final response = await dio.get('/reports/customers');
+    final response = await dio.get(ApiEndpoints.reportsCustomers);
 
     return CustomersReport.fromJson(
       _data(response),
@@ -29,7 +30,7 @@ class AdminReportsRemoteDataSource {
   }
 
   Future<ProductsReport> getProducts() async {
-    final response = await dio.get('/reports/products');
+    final response = await dio.get(ApiEndpoints.reportsProducts);
 
     return ProductsReport.fromJson(
       _data(response),
@@ -41,7 +42,7 @@ class AdminReportsRemoteDataSource {
     String? to,
   }) async {
     final response = await dio.get(
-      '/reports/orders',
+      ApiEndpoints.reportsOrders,
       queryParameters: _dateParams(from, to),
     );
 
@@ -55,7 +56,7 @@ class AdminReportsRemoteDataSource {
     String? to,
   }) async {
     final response = await dio.get(
-      '/reports/delivery-drivers',
+      ApiEndpoints.reportsDeliveryDrivers,
       queryParameters: _dateParams(from, to),
     );
 
@@ -80,7 +81,7 @@ class AdminReportsRemoteDataSource {
     String? to,
   }) async {
     final response = await dio.get(
-      '/reports/delivery-drivers/$id',
+      ApiEndpoints.reportsDeliveryDriver(id),
       queryParameters: _dateParams(from, to),
     );
 
@@ -90,7 +91,7 @@ class AdminReportsRemoteDataSource {
   }
 
   Future<LocationsReport> getLocations() async {
-    final response = await dio.get('/reports/locations');
+    final response = await dio.get(ApiEndpoints.reportsLocations);
 
     return LocationsReport.fromJson(
       _data(response),

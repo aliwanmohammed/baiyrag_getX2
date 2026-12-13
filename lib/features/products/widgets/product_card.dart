@@ -1,7 +1,8 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../app/theme/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
 import '../../favorites/controllers/favorites_controller.dart';
 import '../../../core/models/product_model.dart';
 import '../widgets/product_details_sheet.dart';
@@ -13,8 +14,9 @@ import 'product_image.dart';
 import 'product_info.dart';
 import 'product_cart_control.dart';
 import '../../auth/utils/auth_gate.dart';
-import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
 
 class ProductCard extends StatelessWidget {
   final ProductModel product;
@@ -28,12 +30,18 @@ class ProductCard extends StatelessWidget {
           orElse: () => null,
         );
     final offer = offeredUnit?.offer;
+    final soldCount = product.units.fold<int>(
+      0,
+      (maxSold, unit) => unit.soldQuantityLast2Days > maxSold
+          ? unit.soldQuantityLast2Days
+          : maxSold,
+    );
 
     return ProductCardContainer(
       onTap: () {
         showModalBottomSheet(
           context: context,
-          backgroundColor: Colors.transparent,
+          backgroundColor: AppMaterialColors.transparent,
           isScrollControlled: true,
           builder: (_) => DraggableScrollableSheet(
             expand: false,
@@ -107,7 +115,7 @@ class ProductCard extends StatelessWidget {
                                   ? Theme.of(context).colorScheme.onTertiary
                                   : Theme.of(context).colorScheme.onError,
                               fontWeight: FontWeight.w700,
-                              fontSize: 9,
+                              fontSize: AppVisualFontSizes.n9,
                             ),
                           ),
                         ],
@@ -134,6 +142,32 @@ class ProductCard extends StatelessWidget {
               ],
             ),
           ),
+          if (soldCount > 200)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 5, 8, 0),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 13,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 3),
+                  Expanded(
+                    child: Text(
+                      lang.t('purchased_over_count', {'count': soldCount}),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.primaryDark,
+                        fontWeight: FontWeight.w700,
+                        fontSize: AppVisualFontSizes.n9,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: EdgeInsets.fromLTRB(8, 8, 8, 8),
             child: ProductInfo(

@@ -1,13 +1,13 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_layout.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'package:bhm_supermarket/features/ads/controllers/ads_controller.dart';
-import 'package:bhm_supermarket/features/ads/controllers/offers_controller.dart';
-import 'package:bhm_supermarket/features/categories/controllers/category_controller.dart';
-import 'package:bhm_supermarket/features/categories/widgets/categories_pinned.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/features/ads/controllers/ads_controller.dart';
+import 'package:kafo_hypermarket/features/categories/widgets/categories_pinned.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/design_system/components/feedback/app_empty_state.dart';
@@ -28,40 +28,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool _isRefreshing = false;
-
-  Future<void> _refreshHome() async {
-    if (_isRefreshing) return;
-    _isRefreshing = true;
-    assert(() {
-      debugPrint('========== HOME REFRESH START ==========');
-      return true;
-    }());
-
-    try {
-      await Future.wait([
-        Get.find<HomeController>().reload(),
-        Get.find<CategoryController>().reload(),
-        Get.find<AdsController>().reload(),
-        Get.find<OffersController>().reload(),
-      ]);
-
-      assert(() {
-        debugPrint('========== HOME REFRESH DONE ==========');
-        return true;
-      }());
-    } catch (e, stackTrace) {
-      assert(() {
-        debugPrint('========== HOME REFRESH ERROR: $e ==========');
-        debugPrintStack(stackTrace: stackTrace);
-        return true;
-      }());
-    } finally {
-      if (mounted) {
-        _isRefreshing = false;
-      }
-    }
-  }
+  Future<void> _refreshHome() => Get.find<HomeController>().refreshHome();
 
   @override
   Widget build(BuildContext context) {
@@ -69,48 +36,84 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildGetX0(BuildContext context) {
+    final adsController = Get.find<AdsController>();
+    final hasAds = adsController.ads.isNotEmpty;
+    final statusBarH = MediaQuery.of(context).padding.top;
+    final surface = Theme.of(context).colorScheme.surface;
+
+    // The banner is part of the same scrollable surface now.  This is
+    // important: horizontal swipes/taps on the banner must reach PageView,
+    // while the white sheet can naturally glide over it during vertical scroll.
+    final bannerHeight = statusBarH + 255.0;
+    const overlapAmount = 20.0;
+    final sheetTop = hasAds ? bannerHeight - overlapAmount : statusBarH + 80.0;
+
     return Scaffold(
+      backgroundColor: surface,
       body: AppConstrainedContent(
         addHorizontalPadding: false,
-        child: SafeArea(
-          child: NestedScrollView(
-            physics: BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            headerSliverBuilder: (
-              BuildContext context,
-              bool innerBoxIsScrolled,
-            ) {
-              final hasAds = Get.find<AdsController>().ads.isNotEmpty;
-
-              return [
-                SliverToBoxAdapter(
-                  child: hasAds
-                      ? HomeBanner()
-                      : Padding(
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification.depth == 0 &&
+                notification.metrics.pixels >=
+                    notification.metrics.maxScrollExtent - 500) {
+              final controller = Get.find<HomeController>();
+              if (controller.hasNextPage && !controller.isFetchingMore) {
+                controller.loadMore();
+              }
+            }
+            return false;
+          },
+          child: RefreshIndicator(
+            displacement: 50,
+            onRefresh: _refreshHome,
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              slivers: [
+                if (hasAds)
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: sheetTop,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: bannerHeight,
+                          child: const HomeBanner(),
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: sheetTop,
+                      child: SafeArea(
+                        child: Padding(
                           padding: EdgeInsets.fromLTRB(
                             AppSpacing.lg,
                             8,
                             AppSpacing.lg,
                             8,
                           ),
-                          child: HomeHeader(isOverlay: false),
+                          child: const HomeHeader(isOverlay: false),
                         ),
-                ),
+                      ),
+                    ),
+                  ),
                 SliverPersistentHeader(
                   pinned: true,
-                  delegate: _SearchDelegate(),
+                  delegate: _HomeStickyHeaderDelegate(
+                    height: _HomeStickyHeaderDelegate.totalHeight,
+                  ),
                 ),
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _CategoriesDelegate(),
-                ),
-              ];
-            },
-            body: RefreshIndicator(
-              displacement: 50,
-              onRefresh: _refreshHome,
-              child: _HomeBody(),
+                const _HomeContentSliver(),
+                // Scrollable end clearance: floating navigation overlays the page,
+                // without a separate painted layer beneath it.
+                const SliverToBoxAdapter(child: SizedBox(height: AppLayout.floatingNavClearance)),
+              ],
             ),
           ),
         ),
@@ -119,8 +122,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _HomeBody extends StatelessWidget {
-  const _HomeBody();
+class _HomeContentSliver extends StatelessWidget {
+  const _HomeContentSliver();
 
   @override
   Widget build(BuildContext context) {
@@ -130,118 +133,108 @@ class _HomeBody extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context, HomeController controller) {
+    final surface = Theme.of(context).colorScheme.surface;
+
     if (controller.state == HomeLoadState.loading ||
         controller.state == HomeLoadState.initial) {
-      return CustomScrollView(
-        physics: BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: AppLoading.fullPage(message: lang.t('loading_products')),
-          ),
-        ],
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: ColoredBox(
+          color: surface,
+          child: AppLoading.fullPage(message: lang.t('loading_products')),
+        ),
       );
     }
 
     if (controller.state == HomeLoadState.error &&
         controller.products.isEmpty) {
-      return CustomScrollView(
-        physics: BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: AppErrorState(
-              title: lang.t('products_load_error_title'),
-              message: controller.error ?? lang.t('network_retry'),
-              onRetry: () => controller.loadProducts(),
-            ),
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: ColoredBox(
+          color: surface,
+          child: AppErrorState(
+            title: lang.t('products_load_error_title'),
+            message: controller.error ?? lang.t('network_retry'),
+            onRetry: () => controller.loadProducts(),
           ),
-        ],
+        ),
       );
     }
 
     if (controller.state == HomeLoadState.empty) {
-      return CustomScrollView(
-        physics: BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: AppEmptyState(
-              icon: Icons.inventory_2_outlined,
-              title: lang.t('no_products'),
-              subtitle: lang.t('products_coming_soon'),
-            ),
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: ColoredBox(
+          color: surface,
+          child: AppEmptyState(
+            icon: Icons.inventory_2_outlined,
+            title: lang.t('no_products'),
+            subtitle: lang.t('products_coming_soon'),
           ),
-        ],
+        ),
       );
     }
 
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (notification.depth == 0 &&
-            notification.metrics.pixels >=
-                notification.metrics.maxScrollExtent - 500 &&
-            controller.hasNextPage &&
-            !controller.isFetchingMore) {
-          controller.loadMore();
-        }
-        return false;
-      },
-      child: CustomScrollView(
-        physics: BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          if (controller.state == HomeLoadState.error)
-            SliverToBoxAdapter(
-              child: Container(
-                color: Colors.orange.shade50,
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Row(
-                  children: [
-                    AppIcon(
-                      Icons.warning_amber_rounded,
-                      color: Colors.orange,
-                      size: AppIconSize.small,
-                    ),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        lang.t('products_refresh_stale'),
-                        style: AppTypography.bodySmall.copyWith(
-                          color: Colors.orange,
-                        ),
+    return SliverMainAxisGroup(
+      slivers: [
+        if (controller.state == HomeLoadState.error)
+          SliverToBoxAdapter(
+            child: Container(
+              color: AppMaterialColors.orangeShade50,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  AppIcon(
+                    Icons.warning_amber_rounded,
+                    color: AppMaterialColors.orange,
+                    size: AppIconSize.small,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      lang.t('products_refresh_stale'),
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppMaterialColors.orange,
                       ),
                     ),
-                    SizedBox(
-                      width: 70,
-                      child: AppButton(
-                        variant: AppButtonVariant.text,
-                        size: AppButtonSize.small,
-                        text: lang.t('refresh'),
-                        onPressed: controller.reload,
-                      ),
+                  ),
+                  SizedBox(
+                    width: 70,
+                    child: AppButton(
+                      variant: AppButtonVariant.text,
+                      size: AppButtonSize.small,
+                      text: lang.t('refresh'),
+                      onPressed: controller.reload,
                     ),
-                  ],
-                ),
-              ),
-            ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(6, 4, 6, AppSpacing.xxl),
-            sliver: SliverToBoxAdapter(
-              child: ProductsGrid(
-                products: controller.products,
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
+                  ),
+                ],
               ),
             ),
           ),
-          if (controller.isFetchingMore)
-            SliverToBoxAdapter(
+        SliverToBoxAdapter(
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppVisualRadii.n20)),
+            child: ColoredBox(
+              // White product sheet prevents the banner from showing through
+              // the side gutters while scrolling.
+              color: surface,
+              child: Padding(
+                padding:
+                    EdgeInsets.fromLTRB(6, AppSpacing.sm, 6, AppSpacing.xxl),
+                child: ProductsGrid(
+                  products: controller.products,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (controller.isFetchingMore)
+          SliverToBoxAdapter(
+            child: ColoredBox(
+              color: surface,
               child: Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),
                 child: Center(
@@ -253,22 +246,33 @@ class _HomeBody extends StatelessWidget {
                 ),
               ),
             ),
-          if (!controller.hasNextPage && controller.products.isNotEmpty)
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-        ],
-      ),
+          ),
+        if (!controller.hasNextPage && controller.products.isNotEmpty)
+          SliverToBoxAdapter(
+            child: ColoredBox(
+              color: surface,
+              child: SizedBox(height: AppSpacing.xl),
+            ),
+          ),
+      ],
     );
   }
 }
 
-class _SearchDelegate extends SliverPersistentHeaderDelegate {
-  _SearchDelegate();
+class _HomeStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
+  static const double searchHeight = 72;
+  static const double categoriesHeight = 78;
+  static const double totalHeight = searchHeight + categoriesHeight;
+
+  final double height;
+
+  const _HomeStickyHeaderDelegate({required this.height});
 
   @override
-  double get minExtent => 60;
+  double get minExtent => height;
 
   @override
-  double get maxExtent => 60;
+  double get maxExtent => height;
 
   @override
   Widget build(
@@ -276,50 +280,44 @@ class _SearchDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
+    final surface = Theme.of(context).colorScheme.surface;
+
     return Material(
+      color: AppMaterialColors.transparent,
       elevation: overlapsContent ? 2 : 0,
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: 5,
+      shadowColor: AppMaterialColors.black.withValues(alpha: .08),
+      clipBehavior: Clip.none,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(AppVisualRadii.n20),
+            topRight: const Radius.circular(AppVisualRadii.n20),
           ),
-          child: HomeSearchBar(enableHero: true),
+        ),
+        child: Column(
+          children: [
+            SizedBox(
+              height: searchHeight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                child: HomeSearchBar(
+                  enableHero: true,
+                  hint: lang.t('search_product_hint'),
+                ),
+              ),
+            ),
+            const SizedBox(
+              height: categoriesHeight,
+              child: CategoriesPinned(),
+            ),
+          ],
         ),
       ),
     );
   }
 
   @override
-  bool shouldRebuild(covariant _SearchDelegate oldDelegate) => false;
-}
-
-class _CategoriesDelegate extends SliverPersistentHeaderDelegate {
-  _CategoriesDelegate();
-
-  @override
-  double get minExtent => 82;
-
-  @override
-  double get maxExtent => 82;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      elevation: overlapsContent ? 2 : 0,
-      child: SafeArea(bottom: false, child: CategoriesPinned()),
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant _CategoriesDelegate oldDelegate) {
-    return false;
-  }
+  bool shouldRebuild(covariant _HomeStickyHeaderDelegate oldDelegate) =>
+      oldDelegate.height != height;
 }

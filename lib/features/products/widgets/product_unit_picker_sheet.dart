@@ -1,13 +1,14 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import '../../../core/design_system/components/feedback/app_empty_state.dart';
 import '../../../core/design_system/components/feedback/app_error_state.dart';
 import '../../../core/design_system/components/feedback/app_loading.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../app/widgets/app_cached_image.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/models/product_model.dart';
@@ -21,6 +22,8 @@ import '../models/product_unit_model.dart';
 ///   "product_id": 1,
 ///   "unit_id": 1
 /// }
+part 'product_unit_picker_cards.dart';
+
 class ProductUnitSelection {
   final ProductModel product;
   final ProductUnitModel unit;
@@ -259,7 +262,7 @@ class _ProductUnitPickerSheetState extends State<ProductUnitPickerSheet> {
         height: 5,
         decoration: BoxDecoration(
           color: AppColors.outline,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppVisualRadii.n20),
         ),
       ),
     );
@@ -450,7 +453,7 @@ class _ProductUnitPickerSheetState extends State<ProductUnitPickerSheet> {
         color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: .08),
+            color: AppMaterialColors.black.withValues(alpha: .08),
             blurRadius: 18,
             offset: Offset(0, -5),
           ),
@@ -478,240 +481,10 @@ class _ProductUnitPickerSheetState extends State<ProductUnitPickerSheet> {
 // Product Card
 // ═══════════════════════════════════════════════════════
 
-class _ProductPickerCard extends StatefulWidget {
-  final ProductModel product;
-  final bool isSelected;
-  final List<ProductUnitModel> selectedUnits;
-  final ValueChanged<ProductUnitModel> onToggleUnit;
-
-  const _ProductPickerCard({
-    required this.product,
-    required this.isSelected,
-    required this.selectedUnits,
-    required this.onToggleUnit,
-  });
-
-  @override
-  State<_ProductPickerCard> createState() => _ProductPickerCardState();
-}
-
-class _ProductPickerCardState extends State<_ProductPickerCard> {
-  bool _expanded = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    // If one of its units is already selected,
-    // open it automatically.
-    _expanded = widget.isSelected;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final product = widget.product;
-    final units = product.units.cast<ProductUnitModel>();
-
-    return Container(
-      margin: EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: widget.isSelected
-              ? AppColors.primary.withValues(alpha: .5)
-              : Colors.grey.withValues(alpha: .15),
-        ),
-      ),
-      child: Column(
-        children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: () {
-              setState(() {
-                _expanded = !_expanded;
-              });
-            },
-            child: Padding(
-              padding: EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  _ProductImage(image: product.image),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          product.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.labelLarge,
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          lang.t(
-                              'available_units_count', {'count': units.length}),
-                          style: AppTypography.labelSmall.copyWith(
-                            color: widget.isSelected
-                                ? AppColors.primary
-                                : Colors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  AnimatedRotation(
-                    turns: _expanded ? .5 : 0,
-                    duration: Duration(milliseconds: 200),
-                    child: AppIcon(Icons.keyboard_arrow_down_rounded,
-                        size: AppIconSize.medium),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          AnimatedCrossFade(
-            duration: Duration(milliseconds: 200),
-            crossFadeState: _expanded
-                ? CrossFadeState.showFirst
-                : CrossFadeState.showSecond,
-            firstChild: Padding(
-              padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
-              child: Column(
-                children: [
-                  Divider(height: 1),
-                  SizedBox(height: 8),
-                  ...units.map(
-                    (unit) => _UnitOption(
-                      unit: unit,
-                      selected: widget.selectedUnits.any(
-                        (selected) => selected.id == unit.id,
-                      ),
-                      onTap: () {
-                        widget.onToggleUnit(unit);
-                        setState(() {});
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            secondChild: SizedBox.shrink(),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ═══════════════════════════════════════════════════════
 // Unit Option
 // ═══════════════════════════════════════════════════════
 
-class _UnitOption extends StatelessWidget {
-  final ProductUnitModel unit;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _UnitOption({
-    required this.unit,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        margin: EdgeInsets.only(bottom: 6),
-        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.primary.withValues(alpha: .07)
-              : Colors.grey.withValues(alpha: .04),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? AppColors.primary : Colors.transparent,
-          ),
-        ),
-        child: Row(
-          children: [
-            AnimatedContainer(
-              duration: Duration(milliseconds: 150),
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? AppColors.primary : Colors.transparent,
-                border: Border.all(
-                  color: selected ? AppColors.primary : Colors.grey,
-                  width: 2,
-                ),
-              ),
-              child: selected
-                  ? AppIcon(Icons.check_rounded,
-                      size: AppIconSize.small, color: Colors.white)
-                  : null,
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    unit.unitName,
-                    style: AppTypography.titleSmall.copyWith(
-                      color: selected ? AppColors.primary : null,
-                    ),
-                  ),
-                  if (unit.quantity > 0)
-                    Text(
-                      lang.t('quantity_value', {'quantity': unit.quantity}),
-                      style: AppTypography.bodySmall,
-                    ),
-                ],
-              ),
-            ),
-            Text(
-              '${unit.price.toStringAsFixed(0)} ر.ي',
-              style: AppTypography.titleSmall.copyWith(
-                color: selected ? AppColors.primary : null,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // ═══════════════════════════════════════════════════════
 // Product Image
 // ═══════════════════════════════════════════════════════
-
-class _ProductImage extends StatelessWidget {
-  final String image;
-
-  const _ProductImage({required this.image});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 62,
-      height: 62,
-      decoration: BoxDecoration(
-        color: Colors.grey.withValues(alpha: .07),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: image.isEmpty
-          ? AppIcon(Icons.inventory_2_outlined,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              size: AppIconSize.large)
-          : AppCachedImage(imageUrl: image, fit: BoxFit.contain),
-    );
-  }
-}

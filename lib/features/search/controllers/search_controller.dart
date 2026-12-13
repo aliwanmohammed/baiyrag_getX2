@@ -1,4 +1,5 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'dart:collection';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:get/get.dart';
 import 'dart:async';
 
@@ -28,7 +29,7 @@ class SearchController extends GetxController {
 
   String? _error;
 
-  List<String> get recentSearches => List.unmodifiable(_recentSearches);
+  List<String> get recentSearches => UnmodifiableListView(_recentSearches);
 
   String get query => _query;
 

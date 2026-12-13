@@ -1,16 +1,19 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../../core/design_system/components/app_icon.dart';
 import '../../../../core/design_system/components/feedback/app_loading.dart';
-import '../../../../core/utils/launcher_utils.dart';
+import '../../../../core/controllers/app_actions_controller.dart';
+import '../../../../core/design_system/components/app_call_button.dart';
 import '../../../../core/widgets/app_message.dart';
 import '../../models/delivery_order_model.dart';
 import '../../controllers/delivery_controller.dart';
+
+part 'delivery_order_details_widgets.dart';
 
 class DeliveryOrderDetailsSheet extends StatefulWidget {
   final DeliveryOrderModel order;
@@ -27,7 +30,7 @@ class DeliveryOrderDetailsSheet extends StatefulWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppMaterialColors.transparent,
       builder: (_) => DeliveryOrderDetailsSheet(
         order: order,
       ),
@@ -67,7 +70,7 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
+          top: Radius.circular(AppVisualRadii.n24),
         ),
       ),
       constraints: BoxConstraints(
@@ -83,7 +86,7 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
             height: 4,
             decoration: BoxDecoration(
               color: colorScheme.outlineVariant,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppVisualRadii.n2),
             ),
           ),
 
@@ -206,19 +209,10 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
         ),
         IconButton(
           tooltip: lang.t('copy_number'),
-          onPressed: () {
-            Clipboard.setData(
-              ClipboardData(
-                text: phone,
-              ),
-            );
-
+          onPressed: () async {
+            final ok = await Get.find<AppActionsController>().copyText(phone);
             if (!mounted) return;
-
-            AppMessage.success(
-              context,
-              lang.t('number_copied'),
-            );
+            if (ok) AppMessage.success(context, lang.t('number_copied'));
           },
           icon: AppIcon(
             Icons.copy,
@@ -226,34 +220,9 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
             color: colorScheme.onSurfaceVariant,
           ),
         ),
-        IconButton(
-          tooltip: lang.t('call'),
-          onPressed: () => _callCustomer(phone),
-          icon: AppIcon(
-            Icons.phone,
-            size: AppIconSize.small,
-            color: Colors.green.shade700,
-          ),
-        ),
+        AppCallButton(phone: phone),
       ],
     );
-  }
-
-  Future<void> _callCustomer(
-    String phone,
-  ) async {
-    final success = await LauncherUtils.callPhone(
-      phone,
-    );
-
-    if (!mounted) return;
-
-    if (!success) {
-      AppMessage.error(
-        context,
-        lang.t('call_unavailable'),
-      );
-    }
   }
 
   // ===========================================================================
@@ -295,21 +264,14 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
                   tooltip: lang.t('copy_address'),
                   onPressed: order.address.isEmpty
                       ? null
-                      : () {
-                          Clipboard.setData(
-                            ClipboardData(
-                              text: order.address,
-                            ),
-                          );
-
-                          if (!mounted) {
-                            return;
+                      : () async {
+                          final ok = await Get.find<AppActionsController>()
+                              .copyText(order.address);
+                          if (!mounted) return;
+                          if (ok) {
+                            AppMessage.success(
+                                context, lang.t('address_copied'));
                           }
-
-                          AppMessage.success(
-                            context,
-                            lang.t('address_copied'),
-                          );
                         },
                   icon: AppIcon(
                     Icons.copy,
@@ -321,12 +283,13 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
                     bottom: 8,
                   ),
                 ),
-                if (hasCoordinates)
+                if (hasCoordinates || order.address.isNotEmpty)
                   IconButton(
                     tooltip: lang.t('open_maps'),
                     onPressed: () => _openMap(
-                      location!.latitude!,
-                      location.longitude!,
+                      latitude: location?.latitude,
+                      longitude: location?.longitude,
+                      address: order.address,
                     ),
                     icon: AppIcon(
                       Icons.map,
@@ -344,13 +307,15 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
     );
   }
 
-  Future<void> _openMap(
-    double latitude,
-    double longitude,
-  ) async {
-    final success = await LauncherUtils.openMap(
-      latitude,
-      longitude,
+  Future<void> _openMap({
+    double? latitude,
+    double? longitude,
+    String? address,
+  }) async {
+    final success = await Get.find<AppActionsController>().openMap(
+      latitude: latitude,
+      longitude: longitude,
+      address: address,
     );
 
     if (!mounted) return;
@@ -375,15 +340,15 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
       width: double.infinity,
       padding: EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.orange.shade50,
-        borderRadius: BorderRadius.circular(8),
+        color: AppMaterialColors.orangeShade50,
+        borderRadius: BorderRadius.circular(AppVisualRadii.n8),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppIcon(
             Icons.info_outline,
-            color: Colors.orange.shade700,
+            color: AppMaterialColors.orangeShade700,
             size: AppIconSize.small,
           ),
           SizedBox(width: AppSpacing.sm),
@@ -391,7 +356,7 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
             child: Text(
               notes,
               style: AppTypography.bodyMedium.copyWith(
-                color: Colors.orange.shade900,
+                color: AppMaterialColors.orangeShade900,
               ),
             ),
           ),
@@ -491,14 +456,14 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
   ) {
     switch (status) {
       case 'paid':
-        return Colors.green.shade700;
+        return AppMaterialColors.greenShade700;
 
       case 'failed':
         return colorScheme.error;
 
       case 'pending':
       default:
-        return Colors.orange.shade700;
+        return AppMaterialColors.orangeShade700;
     }
   }
 
@@ -521,7 +486,7 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
             height: 32,
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppVisualRadii.n8),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -559,7 +524,7 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
                 vertical: 4,
               ),
               decoration: BoxDecoration(
-                color: Colors.pink.shade50,
+                color: AppMaterialColors.pinkShade50,
                 borderRadius: BorderRadius.circular(
                   12,
                 ),
@@ -567,7 +532,7 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
               child: Text(
                 lang.t('gift'),
                 style: AppTypography.labelSmall.copyWith(
-                  color: Colors.pink,
+                  color: AppMaterialColors.pink,
                 ),
               ),
             )
@@ -630,7 +595,7 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
         color: colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
+            color: AppMaterialColors.black.withValues(
               alpha: 0.05,
             ),
             blurRadius: 10,
@@ -689,7 +654,7 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
         color: colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
+            color: AppMaterialColors.black.withValues(
               alpha: 0.05,
             ),
             blurRadius: 10,
@@ -709,20 +674,20 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
               ? SizedBox.shrink()
               : AppIcon(
                   Icons.check_circle_outline,
-                  color: Colors.white,
+                  color: AppMaterialColors.white,
                 ),
           style: FilledButton.styleFrom(
             padding: EdgeInsets.symmetric(
               vertical: AppSpacing.lg,
             ),
-            backgroundColor: Colors.green.shade700,
-            foregroundColor: Colors.white,
+            backgroundColor: AppMaterialColors.greenShade700,
+            foregroundColor: AppMaterialColors.white,
           ),
           label: _isDelivering
               ? AppLoading(
                   type: AppLoadingType.bars,
                   size: 24,
-                  color: Colors.white,
+                  color: AppMaterialColors.white,
                 )
               : Text(
                   lang.t('delivered'),
@@ -826,244 +791,14 @@ class _DeliveryOrderDetailsSheetState extends State<DeliveryOrderDetailsSheet> {
 // Status Badge
 // =============================================================================
 
-class _StatusBadge extends StatelessWidget {
-  final String status;
-
-  const _StatusBadge({
-    required this.status,
-  });
-
-  @override
-  Widget build(
-    BuildContext context,
-  ) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: _backgroundColor(status, context),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        _label(status),
-        style: AppTypography.labelSmall.copyWith(
-          color: _foregroundColor(
-            status,
-            context,
-          ),
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  String _label(
-    String value,
-  ) {
-    switch (value) {
-      case 'pending':
-        return lang.t('pending');
-
-      case 'confirmed':
-        return lang.t('confirmed_status');
-
-      case 'processing':
-        return lang.t('processing');
-
-      case 'shipped':
-        return lang.t('out_for_delivery');
-
-      case 'delivered':
-        return lang.t('delivered');
-
-      case 'cancelled':
-        return lang.t('cancelled');
-
-      default:
-        return value.isEmpty ? lang.t('not_specified') : value;
-    }
-  }
-
-  Color _backgroundColor(
-    String value,
-    BuildContext context,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    switch (value) {
-      case 'delivered':
-        return Colors.green.shade50;
-
-      case 'cancelled':
-        return colorScheme.errorContainer;
-
-      case 'shipped':
-        return colorScheme.primaryContainer;
-
-      case 'processing':
-        return Colors.orange.shade50;
-
-      case 'confirmed':
-        return Colors.indigo.shade50;
-
-      default:
-        return colorScheme.surfaceContainerHighest;
-    }
-  }
-
-  Color _foregroundColor(
-    String value,
-    BuildContext context,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    switch (value) {
-      case 'delivered':
-        return Colors.green.shade700;
-
-      case 'cancelled':
-        return colorScheme.onErrorContainer;
-
-      case 'shipped':
-        return colorScheme.onPrimaryContainer;
-
-      case 'processing':
-        return Colors.orange.shade700;
-
-      case 'confirmed':
-        return Colors.indigo.shade700;
-
-      default:
-        return colorScheme.onSurfaceVariant;
-    }
-  }
-}
-
 // =============================================================================
 // Section Title
 // =============================================================================
-
-class _SectionTitle extends StatelessWidget {
-  final String title;
-
-  const _SectionTitle(
-    this.title,
-  );
-
-  @override
-  Widget build(
-    BuildContext context,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: AppSpacing.md,
-      ),
-      child: Text(
-        title,
-        style: AppTypography.titleMedium.copyWith(
-          fontWeight: FontWeight.bold,
-          color: colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
 
 // =============================================================================
 // Info Row
 // =============================================================================
 
-class _InfoRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final bool isPhone;
-
-  const _InfoRow({
-    required this.icon,
-    required this.title,
-    this.isPhone = false,
-  });
-
-  @override
-  Widget build(
-    BuildContext context,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          AppIcon(
-            icon,
-            color: colorScheme.onSurfaceVariant,
-          ),
-          SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              title,
-              textDirection: isPhone ? TextDirection.ltr : null,
-              textAlign: isPhone ? TextAlign.right : null,
-              style: AppTypography.bodyMedium,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // =============================================================================
 // Price Row
 // =============================================================================
-
-class _PriceRow extends StatelessWidget {
-  final String title;
-  final double amount;
-  final bool isTotal;
-  final bool isDiscount;
-
-  const _PriceRow(
-    this.title,
-    this.amount, {
-    this.isTotal = false,
-    this.isDiscount = false,
-  });
-
-  @override
-  Widget build(
-    BuildContext context,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: AppSpacing.sm,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: isTotal
-                ? AppTypography.titleMedium
-                    .copyWith(fontWeight: FontWeight.bold)
-                : AppTypography.bodyMedium,
-          ),
-          Text(
-            '${amount.toStringAsFixed(2)} ر.س',
-            style: isTotal
-                ? AppTypography.titleMedium
-                    .copyWith(fontWeight: FontWeight.bold)
-                : AppTypography.bodyMedium.copyWith(
-                    color: isDiscount ? colorScheme.error : null,
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-}

@@ -1,4 +1,4 @@
-import 'package:bhm_supermarket/app/theme/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/design_system/patterns/app_responsive.dart';
@@ -28,7 +28,7 @@ class ProductsGrid extends StatelessWidget {
       spacing: AppSpacing.sm, // 8.0
       runSpacing: AppSpacing.md, // 12.0
       // Aspect ratio accommodating wider ProductCard content
-      childAspectRatio: 0.62,
+      childAspectRatio: 0.66,
       itemCount: products.length,
       shrinkWrap: shrinkWrap,
       physics: physics,
@@ -36,10 +36,12 @@ class ProductsGrid extends StatelessWidget {
       // Zero horizontal padding inside grid so outer padding is controlled and cards expand
       padding: const EdgeInsets.symmetric(
         horizontal: 0.0,
-        vertical: AppSpacing.xs,
+        vertical: 0,
       ),
       itemBuilder: (_, index) {
-        return ProductCard(product: products[index]);
+        return RepaintBoundary(
+          child: ProductCard(product: products[index]),
+        );
       },
     );
   }

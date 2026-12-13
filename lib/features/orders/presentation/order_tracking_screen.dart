@@ -1,8 +1,8 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
 import '../../../core/widgets/app_page_header.dart';

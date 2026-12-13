@@ -1,4 +1,5 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'dart:collection';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:get/get.dart';
 import 'dart:convert';
 
@@ -7,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/models/product_model.dart';
 import '../../../core/network/api_response.dart';
+import '../../../core/services/session_events.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../products/models/product_unit_model.dart';
 import '../domain/repositories/cart_repository.dart';
@@ -21,7 +23,38 @@ class CartController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    SessionEvents.addUserDataClearedListener(clearUserData);
     _loadCart();
+  }
+
+  @override
+  void onClose() {
+    SessionEvents.removeUserDataClearedListener(clearUserData);
+    super.onClose();
+  }
+
+  /// Drops everything that belongs to the signed-out user: in-memory items,
+  /// transient flags and the locally cached cart. Called on logout and on
+  /// session expiry.
+  void clearUserData() {
+    _items.clear();
+    _processingItems.clear();
+    _busy = false;
+    _isLoading = false;
+    _isMerging = false;
+    _error = null;
+    _notify();
+    _removeLocalCart();
+  }
+
+  Future<void> _removeLocalCart() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('cart_items');
+    } catch (error, stackTrace) {
+      debugPrint('Cart local clear error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   final List<CartItemModel> _items = [];
@@ -47,7 +80,7 @@ class CartController extends GetxController {
   String? get error => _error;
   bool get isMerging => _isMerging;
 
-  List<CartItemModel> get items => List.unmodifiable(_items);
+  List<CartItemModel> get items => UnmodifiableListView(_items);
 
   bool isItemProcessing(String productId, String unitId) {
     return _processingItems.contains('${productId}_$unitId');
@@ -156,19 +189,23 @@ class CartController extends GetxController {
     try {
       final response = await _repository.getCart();
 
-      response.fold(
-        onSuccess: (items) async {
-          _items
-            ..clear()
-            ..addAll(items);
+      // The user may have logged out while the request was in flight.
+      if (!_hasAuthenticatedSession) {
+        return;
+      }
 
-          await _saveCart();
-        },
-        onError: (message) {
-          _error = message.isNotEmpty ? message : lang.t('cart_load_error');
-          debugPrint('Cart server load failed: $message');
-        },
-      );
+      if (response.isSuccess && response.data != null) {
+        _items
+          ..clear()
+          ..addAll(response.data!);
+
+        await _saveCart();
+      } else {
+        _error = response.message.isNotEmpty
+            ? response.message
+            : lang.t('cart_load_error');
+        debugPrint('Cart server load failed: ${response.message}');
+      }
     } finally {
       _isLoading = false;
       _notify();
@@ -281,6 +318,25 @@ class CartController extends GetxController {
     }
   }
 
+  Future<bool> _syncQuantityToServer(CartItemModel item, int quantity) async {
+    if (!_hasAuthenticatedSession || item.cartId == null) {
+      return true;
+    }
+
+    final response = await _repository.updateQuantity(
+      cartId: item.cartId!,
+      quantity: quantity,
+    );
+
+    if (!response.isSuccess) {
+      await loadFromServer();
+      return false;
+    }
+
+    await loadFromServer();
+    return true;
+  }
+
   Future<void> increase(int index) async {
     if (index < 0 || index >= _items.length) {
       return;
@@ -310,25 +366,7 @@ class CartController extends GetxController {
       _notify();
       await _saveCart();
 
-      if (!_hasAuthenticatedSession) {
-        return;
-      }
-
-      if (item.cartId == null) {
-        return;
-      }
-
-      final response = await _repository.updateQuantity(
-        cartId: item.cartId!,
-        quantity: newQuantity,
-      );
-
-      if (!response.isSuccess) {
-        await loadFromServer();
-        return;
-      }
-
-      await loadFromServer();
+      await _syncQuantityToServer(item, newQuantity);
     } finally {
       _setItemProcessing(
         item.product.id,
@@ -394,25 +432,7 @@ class CartController extends GetxController {
       _notify();
       await _saveCart();
 
-      if (!_hasAuthenticatedSession) {
-        return;
-      }
-
-      if (item.cartId == null) {
-        return;
-      }
-
-      final response = await _repository.updateQuantity(
-        cartId: item.cartId!,
-        quantity: newQuantity,
-      );
-
-      if (!response.isSuccess) {
-        await loadFromServer();
-        return;
-      }
-
-      await loadFromServer();
+      await _syncQuantityToServer(item, newQuantity);
     } finally {
       _setItemProcessing(
         item.product.id,
@@ -461,24 +481,7 @@ class CartController extends GetxController {
       await _saveCart();
 
       // Guest: local cart فقط.
-      if (!_hasAuthenticatedSession) {
-        return;
-      }
-
-      // إذا كان العنصر موجودًا على السيرفر، حدّثه.
-      if (item.cartId != null) {
-        final response = await _repository.updateQuantity(
-          cartId: item.cartId!,
-          quantity: quantity,
-        );
-
-        if (!response.isSuccess) {
-          await loadFromServer();
-          return;
-        }
-
-        await loadFromServer();
-      }
+      await _syncQuantityToServer(item, quantity);
     } finally {
       _setItemProcessing(productId, unitId, false);
     }

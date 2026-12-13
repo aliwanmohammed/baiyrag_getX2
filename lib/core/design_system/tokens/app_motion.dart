@@ -17,6 +17,9 @@ class AppMotion {
   /// Slow (e.g., full page transitions, complex choreographed animations)
   static const Duration slow = Duration(milliseconds: 350);
 
+  /// Deliberate emphasis for launch/hero choreography.
+  static const Duration expressive = Duration(milliseconds: 700);
+
   //══════════════════════════════════════
   // Curves
   //══════════════════════════════════════
@@ -32,4 +35,7 @@ class AppMotion {
   
   /// Accelerate (Exiting the screen)
   static const Curve accelerate = Curves.easeIn;
+
+  /// Spring-like entrance without an external animation dependency.
+  static const Curve spring = Curves.easeOutBack;
 }

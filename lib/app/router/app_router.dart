@@ -1,6 +1,13 @@
+import 'package:kafo_hypermarket/features/admin/presentation/admin_main_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:bhm_supermarket/features/admin/presentation/admin_reports_screen.dart';
-import 'package:bhm_supermarket/features/orders/models/order_model.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/components/feedback/app_empty_state.dart';
+import 'package:kafo_hypermarket/core/widgets/app_page_header.dart';
+import '../../features/ads/presentation/ads_screen.dart';
+import '../../features/ads/presentation/ad_details_screen.dart';
+import '../../features/ads/models/ad_model.dart';
+import '../../features/points/presentation/points_screen.dart';
+import 'package:kafo_hypermarket/features/orders/models/order_model.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/orders/presentation/order_details_screen.dart';
 import '../../features/auth/controllers/auth_controller.dart';
@@ -10,7 +17,6 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/products/presentation/category_products_screen.dart';
 import '../../features/checkout/presentation/checkout_screen.dart';
 import '../../features/delivery/presentation/delivery_main_screen.dart';
-import '../../features/delivery/presentation/delivery_earnings_screen.dart';
 import '../../features/info/presentation/static_info_screen.dart';
 import '../../features/navigation/presentation/main_navigation_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
@@ -41,8 +47,7 @@ class AppRouter {
           return RouteGuards.redirect(authController, state.matchedLocation);
         },
         routes: [
-          GoRoute(
-              path: AppRoutes.splash, builder: (_, __) => SplashScreen()),
+          GoRoute(path: AppRoutes.splash, builder: (_, __) => SplashScreen()),
           GoRoute(
             path: AppRoutes.onboarding,
             builder: (_, __) => OnboardingScreen(),
@@ -65,8 +70,7 @@ class AppRouter {
               );
             },
           ),
-          GoRoute(
-              path: AppRoutes.search, builder: (_, __) => SearchScreen()),
+          GoRoute(path: AppRoutes.search, builder: (_, __) => SearchScreen()),
           GoRoute(
             path: '${AppRoutes.categories}/:categoryId',
             builder: (_, state) => CategoryProductsScreen(
@@ -74,8 +78,7 @@ class AppRouter {
               categoryName: state.uri.queryParameters['name'],
             ),
           ),
-          GoRoute(
-              path: AppRoutes.orders, builder: (_, __) => OrdersScreen()),
+          GoRoute(path: AppRoutes.orders, builder: (_, __) => OrdersScreen()),
           GoRoute(
             path: AppRoutes.checkout,
             builder: (_, __) => CheckoutScreen(),
@@ -105,13 +108,35 @@ class AppRouter {
             builder: (_, __) => BarcodeScannerScreen(),
           ),
           GoRoute(
+            path: AppRoutes.points,
+            builder: (_, __) => PointsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.ads,
+            builder: (_, __) => AdsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.adDetails,
+            builder: (_, state) {
+              final extra = state.extra;
+              if (extra is AdModel) {
+                return AdDetailsScreen(ad: extra);
+              }
+              return AdsScreen();
+            },
+          ),
+          GoRoute(
             path: AppRoutes.settings,
             builder: (_, __) => SettingsScreen(),
           ),
           GoRoute(
             path: AppRoutes.orderSuccess,
-            builder: (_, state) => OrderSuccessScreen(
-                orderNumber: (state.extra as String?) ?? '0000'),
+            builder: (_, state) {
+              final extra = state.extra;
+              return OrderSuccessScreen(
+                orderNumber: extra is String ? extra : '',
+              );
+            },
           ),
           GoRoute(
             path: AppRoutes.aboutUs,
@@ -140,14 +165,18 @@ class AppRouter {
           GoRoute(
             path: AppRoutes.termsOfUse,
             builder: (_, __) => Scaffold(
-              body: Center(
-                child: Text('شروط الاستخدام'),
+              appBar: AppPageHeader(
+                  title: lang.isArabic ? 'شروط الاستخدام' : 'Terms of Use'),
+              body: AppEmptyState(
+                icon: Icons.article_outlined,
+                title: lang.isArabic
+                    ? 'شروط الاستخدام غير متاحة حاليًا'
+                    : 'Terms are not available yet',
+                subtitle: lang.isArabic
+                    ? 'سيتم نشر الشروط المعتمدة قبل إطلاق التطبيق.'
+                    : 'The approved terms will be published before launch.',
               ),
             ),
-          ),
-          GoRoute(
-            path: AppRoutes.deliveryEarnings,
-            builder: (_, __) => DeliveryEarningsScreen(),
           ),
           GoRoute(
             path: AppRoutes.deliveryHome,
@@ -164,8 +193,12 @@ class AppRouter {
             },
           ),
           GoRoute(
+            path: AppRoutes.adminProfile,
+            builder: (_, __) => const AdminMainScreen(initialIndex: 1),
+          ),
+          GoRoute(
             path: AppRoutes.adminReports,
-            builder: (_, __) => AdminReportsScreen(),
+            builder: (_, __) => const AdminMainScreen(),
           ),
         ],
       );

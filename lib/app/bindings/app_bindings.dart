@@ -17,8 +17,12 @@ import '../../features/favorites/controllers/favorites_controller.dart';
 import '../../features/home/controllers/home_controller.dart';
 import '../../features/info/controllers/info_controller.dart';
 import '../../features/navigation/controllers/navigation_controller.dart';
+import '../../features/onboarding/controllers/onboarding_controller.dart';
+import '../../features/splash/controllers/splash_controller.dart';
+import '../../features/notifications/controllers/notification_controller.dart';
 import '../../features/orders/controllers/orders_controller.dart';
 import '../../features/products/controllers/product_controller.dart';
+import '../../features/profile/controllers/profile_controller.dart';
 import '../../features/search/controllers/product_search_controller.dart';
 import '../../features/scanner/controllers/barcode_scanner_controller.dart';
 
@@ -63,6 +67,21 @@ class AppBindings extends Bindings {
 
     Get.lazyPut<NavigationController>(
       NavigationController.new,
+      fenix: true,
+    );
+
+    Get.lazyPut<ProfileController>(
+      ProfileController.new,
+      fenix: true,
+    );
+
+    Get.lazyPut<OnboardingController>(
+      OnboardingController.new,
+      fenix: true,
+    );
+
+    Get.lazyPut<SplashController>(
+      SplashController.new,
       fenix: true,
     );
 
@@ -132,6 +151,11 @@ class AppBindings extends Bindings {
 
     Get.lazyPut<InfoController>(
       () => InfoController(Get.find()),
+      fenix: true,
+    );
+    
+    Get.lazyPut<NotificationController>(
+      () => NotificationController(Get.find()),
       fenix: true,
     );
 

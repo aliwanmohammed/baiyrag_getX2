@@ -1,6 +1,7 @@
-import 'package:bhm_supermarket/app/theme/app_colors.dart';
-import 'package:bhm_supermarket/app/theme/app_typography.dart';
-import 'package:bhm_supermarket/app/widgets/app_back_button.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
+import 'package:kafo_hypermarket/app/widgets/app_back_button.dart';
 import 'package:flutter/material.dart';
 
 class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
@@ -55,7 +56,7 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 0,
       centerTitle: true,
       backgroundColor: bg,
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: AppMaterialColors.transparent,
       leading: showBack
           ? AppBackButton(fallbackRoute: fallbackRoute, onPressed: onBack)
           : null,
@@ -82,7 +83,7 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
                   preferredSize: const Size.fromHeight(1),
                   child: Divider(
                     height: 1,
-                    color: Colors.black.withValues(alpha: .05),
+                    color: AppMaterialColors.black.withValues(alpha: .05),
                   ),
                 )
               : null),

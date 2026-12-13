@@ -1,8 +1,9 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_icon.dart';
 
 class HomeSearchBar extends StatelessWidget {
@@ -39,14 +40,14 @@ class HomeSearchBar extends StatelessWidget {
       height: 50,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppVisualRadii.n20),
         border: Border.all(
           color: Theme.of(context).colorScheme.outlineVariant,
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppMaterialColors.black.withValues(alpha: 0.05),
             blurRadius: 14,
             offset: Offset(0, 4),
           ),
@@ -74,7 +75,7 @@ class HomeSearchBar extends StatelessWidget {
           hintText: hint,
           hintStyle: AppTypography.bodyMedium.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontSize: 14,
+            fontSize: AppVisualFontSizes.n14,
           ),
           suffixIcon: Container(
             margin: EdgeInsets.all(6),
@@ -82,7 +83,7 @@ class HomeSearchBar extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppVisualRadii.n14),
             ),
             child: Center(
               child: AppIcon(
@@ -100,7 +101,7 @@ class HomeSearchBar extends StatelessWidget {
 
     return Hero(
       tag: "home_search",
-      child: Material(color: Colors.transparent, child: child),
+      child: Material(color: AppMaterialColors.transparent, child: child),
     );
   }
 }

@@ -32,8 +32,9 @@ class Validators {
 
   static String? price(String? v) {
     if (v == null || v.trim().isEmpty) return 'السعر مطلوب';
-    if (double.tryParse(v.trim()) == null) return 'سعر غير صحيح';
-    if (double.parse(v.trim()) <= 0) return 'السعر يجب أن يكون أكبر من صفر';
+    final parsed = double.tryParse(v.trim());
+    if (parsed == null) return 'سعر غير صحيح';
+    if (parsed <= 0) return 'السعر يجب أن يكون أكبر من صفر';
     return null;
   }
 

@@ -1,11 +1,14 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_layout.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/core/widgets/app_message.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/design_system/components/feedback/app_empty_state.dart';
@@ -16,6 +19,8 @@ import '../../auth/controllers/auth_controller.dart';
 import '../models/delivery_order_model.dart';
 import '../controllers/delivery_controller.dart';
 import 'widgets/delivery_order_details_sheet.dart';
+
+part 'delivery_home_widgets.dart';
 
 class DeliveryHomeScreen extends StatefulWidget {
   const DeliveryHomeScreen({super.key});
@@ -244,50 +249,7 @@ class _DeliveryHomeScreenState extends State<DeliveryHomeScreen>
     required IconData icon,
   }) {
     if (!mounted) return;
-
-    final messenger = ScaffoldMessenger.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-
-    messenger.hideCurrentSnackBar();
-
-    messenger.showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: Duration(seconds: 4),
-        margin: EdgeInsets.all(AppSpacing.lg),
-        content: Row(
-          children: [
-            AppIcon(
-              icon,
-              color: colorScheme.onInverseSurface,
-            ),
-            SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onInverseSurface,
-                    ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    message,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: colorScheme.onInverseSurface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    AppMessage.info(context, '$title\n$message');
   }
 
   String _statusLabel(String status) {
@@ -410,7 +372,8 @@ class _DeliveryHomeScreenState extends State<DeliveryHomeScreen>
       onRefresh: _manualRefresh,
       child: ListView.builder(
         physics: AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppLayout.floatingNavClearance),
         itemCount: controller.availableOrders.length,
         itemBuilder: (context, index) {
           return _AvailableOrderCard(
@@ -455,7 +418,8 @@ class _DeliveryHomeScreenState extends State<DeliveryHomeScreen>
       onRefresh: _manualRefresh,
       child: ListView.builder(
         physics: AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppLayout.floatingNavClearance),
         itemCount: controller.activeOrders.length,
         itemBuilder: (context, index) {
           return _MyOrderCard(
@@ -471,410 +435,14 @@ class _DeliveryHomeScreenState extends State<DeliveryHomeScreen>
 // Header
 // =============================================================================
 
-class _Header extends StatelessWidget {
-  final String userName;
-  final int activeOrdersCount;
-
-  const _Header({
-    required this.userName,
-    required this.activeOrdersCount,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            colorScheme.primary,
-            colorScheme.primary.withValues(alpha: 0.8),
-          ],
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-        ),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: colorScheme.onPrimary.withValues(alpha: 0.24),
-            child: AppIcon(
-              Icons.delivery_dining,
-              color: colorScheme.onPrimary,
-              size: AppIconSize.large,
-            ),
-          ),
-          SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lang.t('hello_user', {'name': userName}),
-                  style: AppTypography.titleMedium.copyWith(
-                    color: colorScheme.onPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 3),
-                Text(
-                  lang.t('delivery_driver'),
-                  style: AppTypography.labelMedium.copyWith(
-                    color: colorScheme.onPrimary.withValues(alpha: 0.7),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (activeOrdersCount > 0)
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: 6,
-              ),
-              decoration: BoxDecoration(
-                color: colorScheme.onPrimary.withValues(alpha: 0.24),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                lang.t('orders_count', {'count': activeOrdersCount}),
-                style: AppTypography.labelMedium.copyWith(
-                  color: colorScheme.onPrimary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 // =============================================================================
 // Available Order Card
 // =============================================================================
-
-class _AvailableOrderCard extends StatelessWidget {
-  final DeliveryOrderModel order;
-
-  const _AvailableOrderCard({
-    required this.order,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      margin: EdgeInsets.only(bottom: AppSpacing.lg),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.outlineVariant),
-      ),
-      elevation: 0,
-      child: InkWell(
-        onTap: () {
-          DeliveryOrderDetailsSheet.show(
-            context,
-            order,
-          );
-        },
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    lang.t(
-                        'order_number_dynamic', {'number': order.orderNumber}),
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    '${order.total.toStringAsFixed(0)} ر.ي',
-                    style: AppTypography.titleMedium.copyWith(
-                      color: colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  AppIcon(
-                    Icons.person_outline,
-                    size: AppIconSize.small,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  SizedBox(width: AppSpacing.sm),
-                  Text(
-                    order.customerName,
-                    style: AppTypography.bodyMedium,
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  AppIcon(
-                    Icons.location_on_outlined,
-                    size: AppIconSize.small,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      order.address,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  AppIcon(
-                    Icons.shopping_bag_outlined,
-                    size: AppIconSize.small,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  SizedBox(width: AppSpacing.sm),
-                  Text(
-                    lang.t('products_count', {'count': order.items.length}),
-                    style: AppTypography.bodyMedium,
-                  ),
-                  Spacer(),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      order.paymentMethod,
-                      style: AppTypography.labelSmall,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                width: double.infinity,
-                child: AppButton(
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () {
-                    DeliveryOrderDetailsSheet.show(
-                      context,
-                      order,
-                    );
-                  },
-                  text: lang.t('view_details_and_receive'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 // =============================================================================
 // My Order Card
 // =============================================================================
 
-class _MyOrderCard extends StatelessWidget {
-  final DeliveryOrderModel order;
-
-  const _MyOrderCard({
-    required this.order,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      margin: EdgeInsets.only(bottom: AppSpacing.lg),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.outlineVariant),
-      ),
-      elevation: 0,
-      child: InkWell(
-        onTap: () {
-          DeliveryOrderDetailsSheet.show(
-            context,
-            order,
-          );
-        },
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    lang.t(
-                        'order_number_dynamic', {'number': order.orderNumber}),
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  _StatusBadge(
-                    status: order.status,
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  AppIcon(
-                    Icons.person_outline,
-                    size: AppIconSize.small,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  SizedBox(width: AppSpacing.sm),
-                  Text(
-                    order.customerName,
-                    style: AppTypography.bodyMedium,
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  AppIcon(
-                    Icons.location_on_outlined,
-                    size: AppIconSize.small,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      order.address,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // =============================================================================
 // Status Badge
 // =============================================================================
-
-class _StatusBadge extends StatelessWidget {
-  final String status;
-
-  const _StatusBadge({
-    required this.status,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: _backgroundColor(status, context),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        _label(status),
-        style: AppTypography.labelSmall.copyWith(
-          color: _foregroundColor(status, context),
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  String _label(String value) {
-    switch (value) {
-      case 'pending':
-        return lang.t('pending');
-      case 'confirmed':
-        return lang.t('confirmed_status');
-      case 'processing':
-        return lang.t('processing');
-      case 'shipped':
-        return lang.t('out_for_delivery');
-      case 'delivered':
-        return lang.t('delivered');
-      case 'cancelled':
-        return lang.t('cancelled');
-      default:
-        return value.isEmpty ? lang.t('unspecified') : value;
-    }
-  }
-
-  Color _backgroundColor(String value, BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    switch (value) {
-      case 'pending':
-      case 'confirmed':
-      case 'processing':
-        return Colors.orange.withValues(alpha: 0.1);
-      case 'shipped':
-        return colorScheme.primary.withValues(alpha: 0.1);
-      case 'delivered':
-        return Colors.green.withValues(alpha: 0.1);
-      case 'cancelled':
-        return colorScheme.error.withValues(alpha: 0.1);
-      default:
-        return colorScheme.surfaceContainerHighest;
-    }
-  }
-
-  Color _foregroundColor(String value, BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    switch (value) {
-      case 'pending':
-      case 'confirmed':
-      case 'processing':
-        return Colors.orange.shade700;
-      case 'shipped':
-        return colorScheme.primary;
-      case 'delivered':
-        return Colors.green.shade700;
-      case 'cancelled':
-        return colorScheme.error;
-      default:
-        return colorScheme.onSurfaceVariant;
-    }
-  }
-}

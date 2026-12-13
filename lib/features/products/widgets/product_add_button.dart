@@ -1,13 +1,11 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/core/widgets/app_message.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
 import '../../../core/models/product_model.dart';
-import '../../../core/network/api_response.dart';
-import '../../ads/controllers/offers_controller.dart';
 import '../../../core/design_system/components/app_icon.dart';
-import '../../cart/controllers/cart_controller.dart';
+import '../services/product_cart_actions.dart';
 
 class ProductAddButton extends StatelessWidget {
   final ProductModel product;
@@ -19,66 +17,54 @@ class ProductAddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () async {
-          final selectedUnit =
-              product.units.isEmpty ? null : product.units.first;
+    return Semantics(
+      button: true,
+      label: lang.t('add_to_cart'),
+      child: Material(
+        color: AppMaterialColors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppVisualRadii.n10),
+          onTap: () async {
+            final response = await ProductCartActions.addDefaultUnit(
+              product: product,
+            );
 
-          final offerUnit = selectedUnit == null
-              ? null
-              : Get.find<OffersController>().productUnitOffer(
-                  productId: product.id,
-                  unitId: selectedUnit.id,
-                );
+            if (!context.mounted) {
+              return;
+            }
 
-          final response = selectedUnit == null
-              ? ApiResponse.failure(lang.t('unit_not_selected'))
-              : await Get.find<CartController>().addItem(
-                  product: product,
-                  unit: selectedUnit,
-                  unitPrice: offerUnit?.price ?? selectedUnit.price,
-                  originalPrice: offerUnit?.oldPrice ?? selectedUnit.price,
-                );
-
-          if (!context.mounted) {
-            return;
-          }
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                response.isSuccess
-                    ? lang.t('added_product_dynamic', {'product': product.name})
-                    : response.message,
+            final text = response.isSuccess
+                ? lang.t('added_product_dynamic', {'product': product.name})
+                : response.message;
+            if (response.isSuccess) {
+              AppMessage.success(context, text);
+            } else {
+              AppMessage.error(context, text);
+            }
+          },
+          child: Ink(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: AppMaterialColors.white,
+              borderRadius: BorderRadius.circular(AppVisualRadii.n6),
+              border: Border.all(
+                color: AppVisualColors.cFF39BFE7,
+                width: 1.2,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppMaterialColors.black.withValues(alpha: .08),
+                  blurRadius: 10,
+                  offset: Offset(0, 3),
+                ),
+              ],
             ),
-          );
-        },
-        child: Ink(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(
-              color: Color(0xff39BFE7),
-              width: 1.2,
+            child: AppIcon(
+              Icons.add_rounded,
+              color: AppVisualColors.cFF39BFE7,
+              size: AppIconSize.small,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .08),
-                blurRadius: 10,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          child: AppIcon(
-            Icons.add_rounded,
-            color: Color(0xff39BFE7),
-            size: AppIconSize.small,
           ),
         ),
       ),

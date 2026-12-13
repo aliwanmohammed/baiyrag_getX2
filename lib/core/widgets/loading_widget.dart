@@ -1,9 +1,11 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
 import '../design_system/components/feedback/app_loading.dart';
 
-export '../design_system/components/feedback/app_loading.dart' show AppLoadingType, AppLoading;
+export '../design_system/components/feedback/app_loading.dart'
+    show AppLoadingType, AppLoading;
 
 // ════════════════════════════════════════════════════════════
 // Legacy APIs - Maintained for backward compatibility
@@ -83,12 +85,13 @@ class AppLoadingButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: backgroundColor ?? AppColors.primary,
-          foregroundColor: foregroundColor ?? Colors.white,
-          disabledBackgroundColor: (backgroundColor ?? AppColors.primary).withValues(alpha: 0.7),
-          disabledForegroundColor: Colors.white,
+          foregroundColor: foregroundColor ?? AppMaterialColors.white,
+          disabledBackgroundColor:
+              (backgroundColor ?? AppColors.primary).withValues(alpha: 0.7),
+          disabledForegroundColor: AppMaterialColors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppVisualRadii.n12),
           ),
           padding: padding ?? const EdgeInsets.symmetric(horizontal: 20),
         ),
@@ -101,14 +104,14 @@ class AppLoadingButton extends StatelessWidget {
                     const AppLoading(
                       type: AppLoadingType.bars,
                       size: 20,
-                      color: Colors.white,
+                      color: AppMaterialColors.white,
                     ),
                     if (loadingLabel != null) ...[
                       const SizedBox(width: 10),
                       Text(
                         loadingLabel!,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: AppVisualFontSizes.n14,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -119,7 +122,7 @@ class AppLoadingButton extends StatelessWidget {
                   label,
                   key: const ValueKey('label'),
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: AppVisualFontSizes.n15,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

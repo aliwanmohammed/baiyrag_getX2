@@ -100,5 +100,16 @@ class SecureStorageService {
     return (await _storage.read(key: _themeKey)) == 'dark';
   }
 
+  /// Clears authentication/session data while preserving app preferences.
+  Future<void> clearSession() async {
+    await Future.wait([
+      _storage.delete(key: _tokenKey),
+      _storage.delete(key: _userRoleKey),
+      _storage.delete(key: _userIdKey),
+      _storage.delete(key: _userProfileKey),
+    ]);
+  }
+
+  /// Clears all persisted app data. Use only for a full reset.
   Future<void> clearAll() async => _storage.deleteAll();
 }

@@ -1,4 +1,5 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'dart:collection';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -6,6 +7,9 @@ import '../../../core/design_system/components/feedback/app_error_message.dart';
 import '../../../core/models/product_model.dart';
 import '../../../core/pagination/pagination_meta.dart';
 import '../../products/domain/repositories/product_repository.dart';
+import '../../ads/controllers/ads_controller.dart';
+import '../../ads/controllers/offers_controller.dart';
+import '../../categories/controllers/category_controller.dart';
 
 /// Home data controller.
 ///
@@ -18,10 +22,12 @@ class HomeController extends GetxController {
   final ProductRepository _repository;
 
   List<ProductModel> _products = [];
+  final Set<String> _productIds = <String>{};
   String _selectedCategory = '';
 
   PaginationMeta? _paginationMeta;
   bool _isFetchingMore = false;
+  bool _isRefreshingHome = false;
 
   HomeLoadState _state = HomeLoadState.initial;
   String? _error;
@@ -37,9 +43,10 @@ class HomeController extends GetxController {
   bool get isEmpty => _state == HomeLoadState.empty;
   String? get error => _error;
   String get selectedCategory => _selectedCategory;
-  List<ProductModel> get products => List.unmodifiable(_products);
+  List<ProductModel> get products => UnmodifiableListView(_products);
   PaginationMeta? get paginationMeta => _paginationMeta;
   bool get isFetchingMore => _isFetchingMore;
+  bool get isRefreshingHome => _isRefreshingHome;
   bool get hasNextPage => _paginationMeta?.hasNext ?? false;
 
   @override
@@ -65,6 +72,7 @@ class HomeController extends GetxController {
     _error = null;
     if (resetData || _products.isEmpty) {
       _products = [];
+      _productIds.clear();
     }
     _paginationMeta = null;
     update();
@@ -117,6 +125,25 @@ class HomeController extends GetxController {
     }
   }
 
+  Future<void> refreshHome() async {
+    if (_isRefreshingHome) return;
+
+    _isRefreshingHome = true;
+    update();
+
+    try {
+      await Future.wait([
+        reload(),
+        Get.find<CategoryController>().reload(),
+        Get.find<AdsController>().reload(),
+        Get.find<OffersController>().reload(),
+      ]);
+    } finally {
+      _isRefreshingHome = false;
+      update();
+    }
+  }
+
   Future<void> loadMore() async {
     if (_isFetchingMore || !hasNextPage) return;
 
@@ -163,9 +190,8 @@ class HomeController extends GetxController {
     List<ProductModel> items,
     PaginationMeta meta,
   ) {
-    final existingIds = _products.map((p) => p.id).toSet();
     for (final product in items) {
-      if (existingIds.add(product.id)) {
+      if (_productIds.add(product.id)) {
         _products.add(product);
       }
     }
@@ -173,12 +199,15 @@ class HomeController extends GetxController {
   }
 
   void _applyOffersFilter() {
+    final today = DateTime.now();
+    final date = DateTime(today.year, today.month, today.day);
     _products = _products
         .map((product) {
           final offerUnits = product.units
               .where((unit) =>
                   unit.offer != null &&
-                  _isOfferActive(unit.offer!.startDate, unit.offer!.endDate))
+                  _isOfferActive(
+                      unit.offer!.startDate, unit.offer!.endDate, date))
               .toList();
           return offerUnits.isEmpty
               ? null
@@ -188,9 +217,7 @@ class HomeController extends GetxController {
         .toList();
   }
 
-  bool _isOfferActive(String? startDate, String? endDate) {
-    final today = DateTime.now();
-    final date = DateTime(today.year, today.month, today.day);
+  bool _isOfferActive(String? startDate, String? endDate, DateTime date) {
     final start = startDate == null ? null : DateTime.tryParse(startDate);
     final end = endDate == null ? null : DateTime.tryParse(endDate);
 

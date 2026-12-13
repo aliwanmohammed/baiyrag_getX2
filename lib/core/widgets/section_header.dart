@@ -28,7 +28,7 @@
 //           ),
 //           if (onSeeAll != null)
 //             InkWell(
-//               borderRadius: BorderRadius.circular(100),
+//               borderRadius: BorderRadius.circular(AppVisualRadii.n100),
 //               onTap: onSeeAll,
 //               child: Padding(
 //                 padding: const EdgeInsets.symmetric(
@@ -41,7 +41,7 @@
 //                 //     // Text(
 //                 //     //   'عرض الكل',
 //                 //     //   style: AppTypography.labelSmall.copyWith(
-//                 //     //     fontSize: 12,
+//                 //     //     fontSize: AppVisualFontSizes.n12,
 //                 //     //     color: AppColors.primary,
 //                 //     //     fontWeight: FontWeight.w700,
 //                 //     //   ),

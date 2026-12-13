@@ -1,9 +1,11 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_layout.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/widgets/app_page_header.dart';
 import '../../../core/design_system/components/feedback/app_empty_state.dart';
@@ -68,7 +70,7 @@ class _ReportsBody extends StatelessWidget {
           SizedBox(height: 180),
           AppIcon(
             Icons.error_outline,
-            color: Colors.red.shade300,
+            color: AppMaterialColors.redShade300,
             size: AppIconSize.large,
           ),
           SizedBox(height: 16),
@@ -89,7 +91,7 @@ class _ReportsBody extends StatelessWidget {
 
     return ListView(
       physics: AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, AppLayout.floatingNavClearance),
       children: [
         _DateFilter(controller: controller),
         SizedBox(height: 18),
@@ -290,12 +292,12 @@ class _OrdersSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statuses = [
-      (lang.t('pending'), report.pending, Colors.orange),
-      (lang.t('confirmed'), report.confirmed, Colors.blue),
-      (lang.t('processing'), report.processing, Colors.indigo),
-      (lang.t('shipped'), report.shipped, Colors.purple),
-      (lang.t('delivered'), report.delivered, Colors.green),
-      (lang.t('cancelled'), report.cancelled, Colors.red),
+      (lang.t('pending'), report.pending, AppMaterialColors.orange),
+      (lang.t('confirmed'), report.confirmed, AppMaterialColors.blue),
+      (lang.t('processing'), report.processing, AppMaterialColors.indigo),
+      (lang.t('shipped'), report.shipped, AppMaterialColors.purple),
+      (lang.t('delivered'), report.delivered, AppMaterialColors.green),
+      (lang.t('cancelled'), report.cancelled, AppMaterialColors.red),
     ];
 
     return Column(
@@ -462,8 +464,8 @@ class _DriverDetails extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppMaterialColors.greyShade300,
+                    borderRadius: BorderRadius.circular(AppVisualRadii.n10),
                   ),
                 ),
               ),

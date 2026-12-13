@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../models/payment_method.dart';
 
 class PaymentMethodSelector extends StatelessWidget {

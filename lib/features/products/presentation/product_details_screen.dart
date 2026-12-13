@@ -1,28 +1,31 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/app/theme/app_radius.dart';
-import 'package:bhm_supermarket/app/theme/app_shadows.dart';
-import 'package:bhm_supermarket/app/theme/app_spacing.dart';
-import 'package:bhm_supermarket/app/theme/app_typography.dart';
-import 'package:bhm_supermarket/app/widgets/app_quantity_selector.dart';
-import 'package:bhm_supermarket/app/widgets/app_sizes.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_shadows.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
+import 'package:kafo_hypermarket/app/widgets/app_quantity_selector.dart';
+import 'package:kafo_hypermarket/app/widgets/app_sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
 import '../controllers/product_controller.dart';
-import '../../../app/theme/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
 import '../../../core/widgets/app_message.dart';
 import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_button.dart';
 import '../../../app/widgets/app_cached_image.dart';
 import '../../../core/design_system/components/feedback/app_empty_state.dart';
 import '../../../core/design_system/components/feedback/app_loading.dart';
-import '../../cart/controllers/cart_controller.dart';
 import '../../favorites/controllers/favorites_controller.dart';
 import '../../ads/controllers/offers_controller.dart';
 import '../widgets/product_card.dart';
+import '../services/product_cart_actions.dart';
 
 /// Full product details screen with unit selection and related products.
+part 'product_details_screen_widgets.dart';
+
 class ProductDetailsScreen extends StatefulWidget {
   final String productId;
 
@@ -55,16 +58,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
     if (product == null || selected == null) return;
 
-    final offerUnit = Get.find<OffersController>().productUnitOffer(
-      productId: product.id,
-      unitId: selected.id,
-    );
-
-    final response = await Get.find<CartController>().addItem(
+    final response = await ProductCartActions.addUnit(
       product: product,
       unit: selected,
-      unitPrice: offerUnit?.price ?? selected.price,
-      originalPrice: offerUnit?.oldPrice ?? selected.price,
       quantity: controller.quantity,
     );
 
@@ -175,6 +171,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         shape: CircleBorder(),
                         elevation: 2,
                         child: IconButton(
+                          tooltip: lang.t(isFav
+                              ? 'remove_from_favorites'
+                              : 'add_to_favorites'),
                           onPressed: currentProduct == null
                               ? null
                               : () {
@@ -312,7 +311,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                       Icon(
                                         Icons.local_offer_outlined,
                                         size: 18,
-                                        color: Colors.white,
+                                        color: AppMaterialColors.white,
                                       ),
                                       SizedBox(height: AppSpacing.md),
                                       Text(
@@ -334,7 +333,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           Container(
                             padding: EdgeInsets.all(18),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: AppMaterialColors.white,
                               borderRadius: BorderRadius.circular(AppRadius.md),
                               border: Border.all(color: AppColors.border),
                             ),
@@ -402,7 +401,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                           ? AppColors.primary.withValues(
                                               alpha: .08,
                                             )
-                                          : Colors.white,
+                                          : AppMaterialColors.white,
                                       borderRadius: BorderRadius.circular(
                                         AppRadius.md,
                                       ),
@@ -611,36 +610,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _DetailRow(this.label, this.value);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          SizedBox(
-            width: AppSpacing.huge,
-            child: Text(label, style: AppTypography.bodySmall),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTypography.bodyMedium.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
         ],
       ),
     );

@@ -1,12 +1,13 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/core/widgets/app_page_header.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/widgets/app_page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
 import '../models/order_model.dart';
 import '../models/order_status.dart';
@@ -240,7 +241,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                 child: Text(
                                   lang.t('gift'),
                                   style: AppTypography.labelSmall
-                                      .copyWith(color: Colors.white),
+                                      .copyWith(color: AppMaterialColors.white),
                                 ),
                               ),
                           ],

@@ -1,3 +1,4 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../router/navigation_helper.dart';
@@ -52,16 +53,16 @@ class AppBackButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 8),
       child: Material(
-        color: Colors.transparent,
+        color: AppMaterialColors.transparent,
         child: InkWell(
           onTap: () => _handleBack(context),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppVisualRadii.n14),
           child: Ink(
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: backgroundColor ?? Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
+              color: backgroundColor ?? AppMaterialColors.transparent,
+              borderRadius: BorderRadius.circular(AppVisualRadii.n14),
             ),
             child: Center(
               child: AppIcon(resolvedIcon,
@@ -110,11 +111,11 @@ class AppBackButtonOverlay extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.9),
+            color: AppMaterialColors.white.withValues(alpha: 0.9),
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
+                color: AppMaterialColors.black.withValues(alpha: 0.12),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),

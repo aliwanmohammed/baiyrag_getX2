@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../../../core/services/session_events.dart';
 import '../domain/repositories/admin_reports_repository.dart';
 import '../models/admin_reports_model.dart';
 
@@ -7,6 +8,33 @@ class AdminReportsController extends GetxController {
   final AdminReportsRepository repository;
 
   AdminReportsController(this.repository);
+
+  @override
+  void onInit() {
+    super.onInit();
+    SessionEvents.addUserDataClearedListener(clearUserData);
+  }
+
+  @override
+  void onClose() {
+    SessionEvents.removeUserDataClearedListener(clearUserData);
+    super.onClose();
+  }
+
+  /// Drops the signed-out admin's report data.
+  void clearUserData() {
+    isLoading = false;
+    error = null;
+    sales = null;
+    customers = null;
+    products = null;
+    orders = null;
+    locations = null;
+    drivers = [];
+    from = null;
+    to = null;
+    update();
+  }
 
   bool isLoading = false;
   String? error;

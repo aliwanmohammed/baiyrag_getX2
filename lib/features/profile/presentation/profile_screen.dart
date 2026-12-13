@@ -1,13 +1,14 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/features/address/controllers/address_controller.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_layout.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/features/address/controllers/address_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../app/router/app_routes.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/tokens/app_radius.dart';
 import '../../../core/design_system/tokens/app_shadows.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
@@ -15,42 +16,19 @@ import '../../auth/controllers/auth_controller.dart';
 import '../../orders/controllers/orders_controller.dart';
 
 import '../../favorites/controllers/favorites_controller.dart';
+import '../controllers/profile_controller.dart';
 
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  @override
-  void initState() {
-    super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      final ordersController = Get.find<OrdersController>();
-      final addressController = Get.find<AddressController>();
-
-      if (ordersController.orders.isEmpty) {
-        ordersController.loadOrders();
-      }
-
-      if (addressController.addresses.isEmpty) {
-        addressController.loadAddresses();
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return GetBuilder<AuthController>(
-        builder: (_) => GetBuilder<OrdersController>(
-            builder: (_) => GetBuilder<AddressController>(
-                builder: (_) => GetBuilder<FavoritesController>(
-                    builder: (_) => _buildGetX0(context)))));
+    return GetBuilder<ProfileController>(
+        builder: (_) => GetBuilder<AuthController>(
+            builder: (_) => GetBuilder<OrdersController>(
+                builder: (_) => GetBuilder<AddressController>(
+                    builder: (_) => GetBuilder<FavoritesController>(
+                        builder: (_) => _buildGetX0(context))))));
   }
 
   Widget _buildGetX0(BuildContext context) {
@@ -64,6 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: AppLayout.floatingNavClearance),
         child: AppConstrainedContent(
           child: Column(
             children: [

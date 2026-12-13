@@ -1,5 +1,6 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/core/widgets/app_page_header.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/widgets/app_page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -7,9 +8,9 @@ import '../../../core/design_system/components/feedback/app_empty_state.dart';
 import '../../../core/design_system/components/feedback/app_loading.dart';
 import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_icon.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/widgets/app_message.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../models/address_model.dart';
@@ -63,7 +64,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppMaterialColors.white,
         icon: Icon(Icons.add),
         label: Text(lang.t('add_address')),
         onPressed: () {
@@ -116,6 +117,14 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
 
               return _AddressTile(
                 address: address,
+                selected: widget.fromCheckout &&
+                    controller.selectedAddress?.id == address.id,
+                onSelect: widget.fromCheckout
+                    ? () {
+                        controller.selectAddress(address.id);
+                        Navigator.of(context).pop(true);
+                      }
+                    : null,
                 onEdit: () {
                   _showAddressDialog(context, existing: address);
                 },
@@ -143,7 +152,8 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
       useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppVisualRadii.n28)),
       ),
       builder: (_) => PickLocationSheet(),
     );
@@ -160,7 +170,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppMaterialColors.transparent,
       builder: (_) => _AddressFormSheet(
         existing: existing,
         fromCheckout: widget.fromCheckout,
@@ -210,9 +220,13 @@ class _AddressTile extends StatelessWidget {
   final VoidCallback onDelete;
 
   final VoidCallback onSetDefault;
+  final VoidCallback? onSelect;
+  final bool selected;
 
   const _AddressTile({
     required this.address,
+    this.onSelect,
+    this.selected = false,
     required this.onEdit,
     required this.onDelete,
     required this.onSetDefault,
@@ -221,54 +235,69 @@ class _AddressTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.location_on, color: AppColors.primary),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    address.title,
-                    style: AppTypography.titleSmall,
-                  ),
-                ),
-                if (address.isDefault)
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+      shape: selected
+          ? RoundedRectangleBorder(
+              side: const BorderSide(color: AppColors.primary, width: 1.5),
+              borderRadius: BorderRadius.circular(AppVisualRadii.n12),
+            )
+          : null,
+      child: InkWell(
+        onTap: onSelect,
+        borderRadius: BorderRadius.circular(AppVisualRadii.n12),
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.location_on, color: AppColors.primary),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      address.title,
+                      style: AppTypography.titleSmall,
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: .1),
-                      borderRadius: BorderRadius.circular(12),
+                  ),
+                  if (address.isDefault)
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: .1),
+                        borderRadius: BorderRadius.circular(AppVisualRadii.n12),
+                      ),
+                      child: Text(lang.t('default')),
                     ),
-                    child: Text(lang.t('default')),
+                ],
+              ),
+              SizedBox(height: 10),
+              Text(address.address),
+              SizedBox(height: 10),
+              Row(
+                children: [
+                  if (!address.isDefault)
+                    TextButton(
+                      onPressed: onSetDefault,
+                      child: Text(lang.t('set_default')),
+                    ),
+                  Spacer(),
+                  IconButton(
+                    tooltip: lang.t('edit'),
+                    onPressed: onEdit,
+                    icon: Icon(Icons.edit),
                   ),
-              ],
-            ),
-            SizedBox(height: 10),
-            Text(address.address),
-            SizedBox(height: 10),
-            Row(
-              children: [
-                if (!address.isDefault)
-                  TextButton(
-                    onPressed: onSetDefault,
-                    child: Text(lang.t('set_default')),
+                  IconButton(
+                    tooltip: lang.t('delete'),
+                    onPressed: onDelete,
+                    icon: Icon(Icons.delete, color: AppMaterialColors.red),
                   ),
-                Spacer(),
-                IconButton(onPressed: onEdit, icon: Icon(Icons.edit)),
-                IconButton(
-                  onPressed: onDelete,
-                  icon: Icon(Icons.delete, color: Colors.red),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -473,8 +502,9 @@ class _AddressFormSheetState extends State<_AddressFormSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom + 20,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppMaterialColors.white,
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppVisualRadii.n24)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -490,7 +520,7 @@ class _AddressFormSheetState extends State<_AddressFormSheet> {
             _field(lang.t('street'), _addressCtrl),
             SizedBox(height: 10),
             InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppVisualRadii.n16),
               onTap: () async {
                 final pickedLocation =
                     await showModalBottomSheet<PickedLocation>(
@@ -512,12 +542,12 @@ class _AddressFormSheetState extends State<_AddressFormSheet> {
                 height: 70,
                 padding: EdgeInsets.symmetric(horizontal: 18),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey.shade300),
+                  borderRadius: BorderRadius.circular(AppVisualRadii.n16),
+                  border: Border.all(color: AppMaterialColors.greyShade300),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.map, color: Colors.green),
+                    Icon(Icons.map, color: AppMaterialColors.green),
                     SizedBox(width: 12),
                     Expanded(child: Text(lang.t('choose_location_map'))),
                     Icon(Icons.arrow_forward_ios, size: 16),
@@ -543,7 +573,7 @@ class _AddressFormSheetState extends State<_AddressFormSheet> {
                     ? AppLoading(
                         type: AppLoadingType.bars,
                         size: 22,
-                        color: Colors.white,
+                        color: AppMaterialColors.white,
                       )
                     : Text(lang.t('save')),
               ),
@@ -566,7 +596,8 @@ class _AddressFormSheetState extends State<_AddressFormSheet> {
         keyboardType: type,
         decoration: InputDecoration(
           labelText: label,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppVisualRadii.n12)),
         ),
       ),
     );

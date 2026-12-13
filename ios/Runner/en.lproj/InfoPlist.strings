@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Kafo Hypermarket";
+"CFBundleName" = "Kafo Hypermarket";
+"NSCameraUsageDescription" = "Kafo needs camera access to scan product barcodes.";
+"NSLocationWhenInUseUsageDescription" = "Kafo uses your location to help you choose your delivery address.";

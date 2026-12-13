@@ -1,3 +1,4 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -99,7 +100,7 @@ class AppCachedImage extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: const Color(0xffF8F9FB),
+        color: AppVisualColors.cFFF8F9FB,
         borderRadius: BorderRadius.circular(radius),
       ),
       child: Center(
@@ -107,7 +108,7 @@ class AppCachedImage extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: AppMaterialColors.white,
             shape: BoxShape.circle,
           ),
           child: const AppIcon(

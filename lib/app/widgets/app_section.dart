@@ -1,3 +1,4 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_spacing.dart';
 
@@ -26,9 +27,9 @@ class AppSection extends StatelessWidget {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: AppVisualFontSizes.n18,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF1E1E1E),
+                  color: AppVisualColors.cFF1E1E1E,
                 ),
               ),
             ),

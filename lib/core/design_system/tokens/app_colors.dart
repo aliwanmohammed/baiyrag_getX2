@@ -5,14 +5,14 @@ class AppPrimitiveColors {
   AppPrimitiveColors._();
 
   // Brand Palette
-  static const brand = Color(0xffD4A017);
-  static const brandDark = Color(0xffB8860B);
-  static const brandLight = Color(0xffF8D568);
-  static const brandExtraLight = Color(0xffFFF7DF);
-  static const brandSoft = Color(0xFFFFF4D6);
+  static const brand = Color(0xffDB702C);
+  static const brandDark = Color(0xffB95B20);
+  static const brandLight = Color(0xffF19A63);
+  static const brandExtraLight = Color(0xffFFF2EA);
+  static const brandSoft = Color(0xFFFBE4D6);
 
-  static const secondary = Color(0xffFFB300);
-  static const accent = Color(0xffF59E0B);
+  static const secondary = Color(0xffE87D3B);
+  static const accent = Color(0xffDB702C);
 
   // Neutrals (Light Theme)
   static const white = Colors.white;
@@ -162,7 +162,7 @@ class AppColors {
   static const mainGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xffF4C430), Color(0xffC69214)],
+    colors: [Color(0xffF19A63), Color(0xffDB702C)],
   );
 
   static const primaryGradient = LinearGradient(

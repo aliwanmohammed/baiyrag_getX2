@@ -1,3 +1,4 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// ويدجت مركزي لعمل تأثير الـ Shimmer (اللمعان) على العناصر (Skeleton).
@@ -61,8 +62,8 @@ class _AppShimmerState extends State<AppShimmer>
   Widget build(BuildContext context) {
     if (!widget.enabled) return widget.child;
 
-    final base = widget.baseColor ?? Colors.grey.shade300;
-    final highlight = widget.highlightColor ?? Colors.grey.shade100;
+    final base = widget.baseColor ?? AppMaterialColors.greyShade300;
+    final highlight = widget.highlightColor ?? AppMaterialColors.greyShade100;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -129,7 +130,8 @@ class ShimmerBlock extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white, // أي لون مصمت لتفعيل الـ srcIn BlendMode
+        color:
+            AppMaterialColors.white, // أي لون مصمت لتفعيل الـ srcIn BlendMode
         borderRadius: shape == BoxShape.circle
             ? null
             : BorderRadius.circular(borderRadius),

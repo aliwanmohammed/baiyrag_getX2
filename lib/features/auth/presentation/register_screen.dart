@@ -1,16 +1,18 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
 
 import '../../../app/router/app_routes.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_shadows.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_shadows.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_icon.dart';
+import '../../../core/design_system/components/app_password_field.dart';
 import '../../../core/design_system/components/app_text_field.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
 import '../../../core/utils/validators.dart';
@@ -187,7 +189,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           IconButton(
                             icon: AppIcon(
                               Icons.arrow_forward_rounded,
-                              color: Colors.white,
+                              color: AppMaterialColors.white,
                               size: AppIconSize.medium,
                             ),
                             onPressed: () {
@@ -227,9 +229,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Text(
                       lang.t('app_name'),
                       style: AppTypography.titleLarge.copyWith(
-                        color: Colors.white,
+                        color: AppMaterialColors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 21,
+                        fontSize: AppVisualFontSizes.n21,
                       ),
                     ),
 
@@ -238,8 +240,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Text(
                       lang.t('smart_shopping_tagline'),
                       style: AppTypography.bodyMedium.copyWith(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        fontSize: 13.5,
+                        color: AppMaterialColors.white.withValues(alpha: 0.92),
+                        fontSize: AppVisualFontSizes.n13_5,
                       ),
                     ),
 
@@ -304,61 +306,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           SizedBox(height: AppSpacing.md),
 
                           // Password with Visibility Toggle
-                          AppTextField(
+                          AppPasswordField(
                             hint: lang.t('password'),
                             controller: _passwordController,
                             obscureText: _obscurePassword,
-                            prefixIcon: AppIcon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              constraints: BoxConstraints(
-                                minWidth: 48,
-                                minHeight: 48,
-                              ),
-                              tooltip: _obscurePassword
-                                  ? lang.t('show_password')
-                                  : lang.t('hide_password'),
-                              icon: AppIcon(
-                                _obscurePassword
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _obscurePassword = !_obscurePassword;
-                                });
-                              },
-                            ),
+                            showTooltip: lang.t('show_password'),
+                            hideTooltip: lang.t('hide_password'),
+                            onToggleVisibility: () {
+                              setState(() {
+                                _obscurePassword = !_obscurePassword;
+                              });
+                            },
                           ),
                           SizedBox(height: AppSpacing.md),
 
                           // Confirm Password with Visibility Toggle
-                          AppTextField(
+                          AppPasswordField(
                             hint: lang.t('confirm_password'),
                             controller: _confirmPasswordController,
                             obscureText: _obscureConfirmPassword,
-                            prefixIcon: AppIcon(Icons.lock_reset_outlined),
-                            suffixIcon: IconButton(
-                              constraints: BoxConstraints(
-                                minWidth: 48,
-                                minHeight: 48,
-                              ),
-                              tooltip: _obscureConfirmPassword
-                                  ? lang.t('show_password')
-                                  : lang.t('hide_password'),
-                              icon: AppIcon(
-                                _obscureConfirmPassword
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _obscureConfirmPassword =
-                                      !_obscureConfirmPassword;
-                                });
-                              },
-                            ),
+                            prefixIcon: Icons.lock_reset_outlined,
+                            showTooltip: lang.t('show_password'),
+                            hideTooltip: lang.t('hide_password'),
+                            onToggleVisibility: () {
+                              setState(() {
+                                _obscureConfirmPassword =
+                                    !_obscureConfirmPassword;
+                              });
+                            },
                           ),
 
                           SizedBox(height: AppSpacing.xxl),

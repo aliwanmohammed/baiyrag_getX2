@@ -1,7 +1,8 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 
 class ProductBadge extends StatelessWidget {
   final String title;
@@ -17,7 +18,8 @@ class ProductBadge extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Text(title, style: AppTypography.badge.copyWith(fontSize: 9)),
+      child: Text(title,
+          style: AppTypography.badge.copyWith(fontSize: AppVisualFontSizes.n9)),
     );
   }
 }

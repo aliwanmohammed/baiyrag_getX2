@@ -1,13 +1,15 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_layout.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/design_system/components/feedback/app_loading.dart';
@@ -58,6 +60,23 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
     super.dispose();
   }
 
+  Future<void> _pauseCamera() async {
+    try {
+      await _scannerController.stop();
+    } catch (_) {
+      // Manual entry must work even if camera permission/hardware is unavailable.
+    }
+  }
+
+  Future<void> _resumeCamera() async {
+    if (!mounted) return;
+    try {
+      await _scannerController.start();
+    } catch (_) {
+      // The scanner errorBuilder handles camera errors; manual entry remains usable.
+    }
+  }
+
   Future<void> _handleBarcodeDetected(String rawCode) async {
     if (_isProcessing || !mounted) return;
 
@@ -69,7 +88,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
     });
 
     HapticFeedback.mediumImpact();
-    await _scannerController.stop();
+    await _pauseCamera();
 
     if (!mounted) return;
 
@@ -83,7 +102,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
       await showModalBottomSheet(
         context: context,
         isScrollControlled: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppMaterialColors.transparent,
         builder: (_) => ProductDetailsSheet(
           product: product,
           initialUnitIndex: controller.selectedUnitIndex,
@@ -96,7 +115,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
         setState(() {
           _isProcessing = false;
         });
-        await _scannerController.start();
+        await _resumeCamera();
       }
     } else {
       // Not found
@@ -110,18 +129,23 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
         setState(() {
           _isProcessing = false;
         });
-        await _scannerController.start();
+        await _resumeCamera();
       }
     }
   }
 
-  void _openManualEntry() {
-    ManualBarcodeSheet.show(
-      context: context,
-      onSubmit: (code) async {
-        await _handleBarcodeDetected(code);
-      },
-    );
+  Future<void> _openManualEntry() async {
+    if (_isProcessing) return;
+    // Stop the camera while typing so it cannot capture another barcode.
+    await _pauseCamera();
+    if (!mounted) return;
+    final barcode = await ManualBarcodeSheet.show(context: context);
+    if (!mounted) return;
+    if (barcode == null || barcode.trim().isEmpty) {
+      await _resumeCamera();
+      return;
+    }
+    await _handleBarcodeDetected(barcode);
   }
 
   void _toggleTorch() {
@@ -142,7 +166,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
     final controller = Get.find<BarcodeScannerController>();
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppMaterialColors.black,
       body: Stack(
         children: [
           // 1. Camera Viewfinder
@@ -187,14 +211,15 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                         Text(
                           lang.t('barcode_scanner'),
                           style: AppTypography.headlineSmall.copyWith(
-                            color: Colors.white,
+                            color: AppMaterialColors.white,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         Text(
                           lang.t('point_camera_barcode'),
                           style: AppTypography.bodySmall.copyWith(
-                            color: Colors.white.withValues(alpha: 0.8),
+                            color:
+                                AppMaterialColors.white.withValues(alpha: 0.8),
                           ),
                         ),
                       ],
@@ -203,7 +228,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                   // Torch button
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
+                      color: AppMaterialColors.black.withValues(alpha: 0.5),
                       shape: BoxShape.circle,
                     ),
                     child: IconButton(
@@ -211,7 +236,9 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                         _isTorchOn
                             ? Icons.flash_on_rounded
                             : Icons.flash_off_rounded,
-                        color: _isTorchOn ? AppColors.accent : Colors.white,
+                        color: _isTorchOn
+                            ? AppColors.accent
+                            : AppMaterialColors.white,
                         size: AppIconSize.medium,
                       ),
                       onPressed: _toggleTorch,
@@ -225,7 +252,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
           // 4. Loading Overlay when searching
           if (_isProcessing || controller.isLoading)
             Container(
-              color: Colors.black.withValues(alpha: 0.7),
+              color: AppMaterialColors.black.withValues(alpha: 0.7),
               child: Center(
                 child: Container(
                   padding: EdgeInsets.symmetric(
@@ -237,7 +264,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
+                        color: AppMaterialColors.black.withValues(alpha: 0.2),
                         blurRadius: 20,
                       ),
                     ],
@@ -276,17 +303,22 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
 
           // 5. Bottom Action Bar (Manual Entry Button)
           Positioned(
-            bottom: 24,
+            // Sits directly above the floating navigation bar (the scanner is
+            // a tab; the bar is drawn over the page, so a fixed 24dp used to
+            // hide this button underneath it).
+            bottom: AppLayout.floatingNavTop(context) + AppSpacing.md,
             left: 20,
             right: 20,
             child: SafeArea(
+              top: false,
+              bottom: false,
               child: Container(
                 padding: EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.65),
+                  color: AppMaterialColors.black.withValues(alpha: 0.65),
                   borderRadius: BorderRadius.circular(AppRadius.xl),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.15),
+                    color: AppMaterialColors.white.withValues(alpha: 0.15),
                   ),
                 ),
                 child: Row(
@@ -297,7 +329,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                         icon: AppIcon(
                           Icons.keyboard_alt_outlined,
                           size: AppIconSize.small,
-                          color: Colors.white,
+                          color: AppMaterialColors.white,
                         ),
                         variant: AppButtonVariant.primary,
                         size: AppButtonSize.large,
@@ -350,7 +382,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                     height: 3,
                     decoration: BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppVisualRadii.n2),
                       boxShadow: [
                         BoxShadow(
                           color: AppColors.primary.withValues(alpha: 0.8),
@@ -452,7 +484,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
 
   Widget _buildCameraFallback({required String message}) {
     return Container(
-      color: Colors.grey.shade900,
+      color: AppMaterialColors.greyShade900,
       padding: EdgeInsets.all(AppSpacing.xl),
       child: Center(
         child: Column(
@@ -461,12 +493,12 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
             Container(
               padding: EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: AppMaterialColors.white.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: AppIcon(
                 Icons.camera_alt_outlined,
-                color: Colors.white,
+                color: AppMaterialColors.white,
                 size: AppIconSize.large,
               ),
             ),
@@ -475,7 +507,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
               message,
               textAlign: TextAlign.center,
               style: AppTypography.bodyMedium.copyWith(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: AppMaterialColors.white.withValues(alpha: 0.9),
               ),
             ),
             SizedBox(height: AppSpacing.xl),
@@ -484,7 +516,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
               icon: AppIcon(
                 Icons.keyboard_alt_outlined,
                 size: AppIconSize.small,
-                color: Colors.white,
+                color: AppMaterialColors.white,
               ),
               variant: AppButtonVariant.primary,
               size: AppButtonSize.large,

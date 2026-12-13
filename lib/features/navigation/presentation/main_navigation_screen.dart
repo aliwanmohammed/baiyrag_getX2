@@ -1,9 +1,12 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_layout.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/router/app_routes.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/design_system/tokens/app_radius.dart';
 import '../../auth/utils/auth_gate.dart';
@@ -13,6 +16,7 @@ import '../../categories/presentation/categories_screen.dart';
 import '../../home/presentation/home_screen.dart';
 import '../../profile/presentation/profile_screen.dart';
 import '../../scanner/presentation/barcode_scanner_screen.dart';
+import '../../points/presentation/points_screen.dart';
 import '../controllers/navigation_controller.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -30,10 +34,11 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   // 0 = Home
   // 1 = Categories
-  // 2 = Barcode Scanner (Center)
-  // 3 = Cart
-  // 4 = Profile
-  static const int _tabCount = 5;
+  // 2 = Barcode Scanner
+  // 3 = Points
+  // 4 = Cart
+  // 5 = Profile
+  static const int _tabCount = NavigationController.tabCount;
 
   late final List<Widget?> _tabs;
 
@@ -41,14 +46,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void initState() {
     super.initState();
 
-    // Create only the initial tab.
-    // Other tabs are created lazily when opened.
     _tabs = List<Widget?>.filled(
       _tabCount,
       null,
       growable: false,
     );
 
+    // Home is always the default tab on a fresh navigation shell.
     _ensureTabCreated(0);
 
     final initialTab = widget.initialTab;
@@ -58,10 +62,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         if (!mounted) return;
 
         _ensureTabCreated(initialTab);
-
-        Get.find<NavigationController>().changeTab(
-          initialTab,
-        );
+        Get.find<NavigationController>().changeTab(initialTab);
       });
     }
   }
@@ -70,21 +71,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     switch (index) {
       case 0:
         return HomeScreen();
-
       case 1:
         return CategoriesScreen();
-
       case 2:
         return BarcodeScannerScreen();
-
       case 3:
-        return CartScreen();
-
+        return PointsScreen();
       case 4:
+        return CartScreen();
+      case 5:
         return ProfileScreen();
-
       default:
-        return SizedBox.shrink();
+        return const SizedBox.shrink();
     }
   }
 
@@ -104,140 +102,173 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Widget _build(BuildContext context, NavigationController navigation) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    // Create only the currently requested tab.
     _ensureTabCreated(navigation.index);
 
+    final mediaQuery = MediaQuery.of(context);
+    final safeBottom = mediaQuery.viewPadding.bottom;
+    const navHorizontal = 14.0;
+    final navBottom = safeBottom + AppLayout.floatingNavBottomMargin;
+
     return Scaffold(
-      body: IndexedStack(
-        index: navigation.index,
+      extendBody: true,
+      body: Stack(
         children: [
-          for (var i = 0; i < _tabCount; i++)
-            HeroMode(
-              enabled: i == navigation.index,
-              child: _tabs[i] ?? SizedBox.shrink(),
-            ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            8,
-            16,
-            14,
-          ),
-          child: Container(
-            height: 76,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: .16),
-                  blurRadius: 45,
-                  spreadRadius: 1,
-                  offset: Offset(0, 10),
+          IndexedStack(
+            index: navigation.index,
+            children: [
+              for (var i = 0; i < _tabCount; i++)
+                HeroMode(
+                  enabled: i == navigation.index,
+                  child: _tabs[i] ?? const SizedBox.shrink(),
                 ),
-              ],
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 4,
-                vertical: 2,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _NavItem(
-                    icon: Icons.home_rounded,
-                    label: lang.t('home'),
-                    index: 0,
-                    current: navigation.index,
-                    onTap: (i) => _go(context, i),
-                  ),
-                  _NavItem(
-                    icon: Icons.grid_view_rounded,
-                    label: lang.t('categories'),
-                    index: 1,
-                    current: navigation.index,
-                    onTap: (i) => _go(context, i),
-                  ),
-                  _ScannerCenterBtn(
-                    current: navigation.index,
-                    onTap: (i) => _go(context, i),
-                  ),
-                  Obx(() {
-                    final cart = Get.find<CartController>();
-                    cart.revision.value;
-                    // The read above is intentional: subscribe only this item
-                    // to cart mutations instead of rebuilding the whole shell.
-                    return _CartNavItem(
-                      count: cart.itemsCount,
-                      index: 3,
-                      current: navigation.index,
-                      onTap: (i) => _go(context, i),
-                    );
-                  }),
-                  _NavItem(
-                    icon: Icons.person_rounded,
-                    label: lang.t('profile'),
-                    index: 4,
-                    current: navigation.index,
-                    onTap: (i) => _go(context, i),
-                  ),
-                ],
-              ),
+            ],
+          ),
+          Positioned(
+            left: navHorizontal,
+            right: navHorizontal,
+            bottom: navBottom,
+            child: _NavigationBar(
+              currentIndex: navigation.index,
+              onTap: (index) => _go(context, index),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
   void _go(BuildContext context, int index) {
-    // Only Profile requires authentication.
-    if (index == 4) {
+    // Only Profile requires authentication, matching the existing behavior.
+    if (index == 5) {
       AuthGate.check(
         context,
         destination: '${AppRoutes.home}?tab=$index',
         onAuthenticated: () {
           _ensureTabCreated(index);
-
-          Get.find<NavigationController>().changeTab(
-            index,
-          );
+          Get.find<NavigationController>().changeTab(index);
         },
       );
-
       return;
     }
 
-    // Public tabs.
     _ensureTabCreated(index);
+    Get.find<NavigationController>().changeTab(index);
+  }
+}
 
-    Get.find<NavigationController>().changeTab(
-      index,
+class _NavigationBar extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  const _NavigationBar({
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      height: AppLayout.floatingNavHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: AppRadius.pillRadius,
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.shadow.withValues(alpha: .12),
+            blurRadius: 26,
+            spreadRadius: 0,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Directionality(
+        // Keep index 0 visually on the right in Arabic/RTL.
+        textDirection: TextDirection.rtl,
+        child: Row(
+          children: [
+            Expanded(
+              child: _NavItem(
+                filledIcon: Icons.home_rounded,
+                outlinedIcon: Icons.home_outlined,
+                label: lang.t('home'),
+                index: 0,
+                current: currentIndex,
+                onTap: onTap,
+              ),
+            ),
+            Expanded(
+              child: _NavItem(
+                filledIcon: Icons.grid_view_rounded,
+                outlinedIcon: Icons.grid_view_outlined,
+                label: lang.t('categories'),
+                index: 1,
+                current: currentIndex,
+                onTap: onTap,
+              ),
+            ),
+            Expanded(
+              child: _NavItem(
+                filledIcon: Icons.qr_code_scanner_rounded,
+                outlinedIcon: Icons.qr_code_scanner_outlined,
+                label: lang.t('scan_barcode'),
+                index: 2,
+                current: currentIndex,
+                onTap: onTap,
+              ),
+            ),
+            Expanded(
+              child: _NavItem(
+                filledIcon: Icons.diamond_rounded,
+                outlinedIcon: Icons.diamond_outlined,
+                label: lang.t('points'),
+                index: 3,
+                current: currentIndex,
+                onTap: onTap,
+              ),
+            ),
+            Expanded(
+              child: Obx(() {
+                final cart = Get.find<CartController>();
+                cart.revision.value;
+                return _CartNavItem(
+                  count: cart.itemsCount,
+                  index: 4,
+                  current: currentIndex,
+                  onTap: onTap,
+                );
+              }),
+            ),
+            Expanded(
+              child: _NavItem(
+                filledIcon: Icons.person_rounded,
+                outlinedIcon: Icons.person_outline_rounded,
+                label: lang.t('profile'),
+                index: 5,
+                current: currentIndex,
+                onTap: onTap,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-// ────────────────────────────────────────────────────────────────
-// Regular navigation item
-// ────────────────────────────────────────────────────────────────
-
 class _NavItem extends StatelessWidget {
-  final IconData icon;
+  final IconData filledIcon;
+  final IconData outlinedIcon;
   final String label;
   final int index;
   final int current;
-  final void Function(int) onTap;
+  final ValueChanged<int> onTap;
 
   const _NavItem({
-    required this.icon,
+    required this.filledIcon,
+    required this.outlinedIcon,
     required this.label,
     required this.index,
     required this.current,
@@ -248,55 +279,92 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = index == current;
     final colorScheme = Theme.of(context).colorScheme;
+    final activeColor = AppColors.primary;
+    final iconColor =
+        selected ? AppMaterialColors.white : colorScheme.onSurface;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => onTap(index),
-        borderRadius: AppRadius.mdRadius,
-        child: AnimatedScale(
-          scale: selected ? 1.04 : 1,
-          duration: Duration(milliseconds: 180),
-          child: AnimatedContainer(
-            duration: Duration(milliseconds: 220),
-            padding: EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 4,
-            ),
-            decoration: BoxDecoration(
-              color: selected
-                  ? colorScheme.primary.withValues(alpha: .08)
-                  : Colors.transparent,
-              borderRadius: AppRadius.mdRadius,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AnimatedSwitcher(
-                  duration: Duration(milliseconds: 180),
-                  child: AppIcon(
-                    icon,
-                    key: ValueKey(selected),
-                    size: AppIconSize.medium,
-                    color: selected
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
-                  ),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: AppMaterialColors.transparent,
+        child: InkWell(
+          onTap: () => onTap(index),
+          borderRadius: AppRadius.pillRadius,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              SizedBox(
+                width: 50,
+                height: 50,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (selected)
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: activeColor.withValues(alpha: .28),
+                              blurRadius: 12,
+                              spreadRadius: 1,
+                            ),
+                          ],
+                        ),
+                      ),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      width: selected ? 44 : 40,
+                      height: selected ? 44 : 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: selected
+                            ? activeColor
+                            : AppMaterialColors.transparent,
+                        border: selected
+                            ? Border.all(
+                                color: AppMaterialColors.white, width: 3)
+                            : null,
+                      ),
+                      child: Center(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 160),
+                          transitionBuilder: (child, animation) =>
+                              ScaleTransition(scale: animation, child: child),
+                          child: AppIcon(
+                            selected ? outlinedIcon : filledIcon,
+                            key: ValueKey(selected),
+                            size: AppIconSize.medium,
+                            color: iconColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 2),
-                Text(
+              ),
+              const SizedBox(height: 1),
+              Flexible(
+                child: Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: AppTypography.labelSmall.copyWith(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: selected
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
+                    fontSize: AppVisualFontSizes.n10,
+                    height: 1.05,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? activeColor : colorScheme.onSurface,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -304,102 +372,11 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-// ────────────────────────────────────────────────────────────────
-// Center Barcode Scanner button
-// ────────────────────────────────────────────────────────────────
-
-class _ScannerCenterBtn extends StatelessWidget {
-  final int current;
-  final void Function(int) onTap;
-
-  const _ScannerCenterBtn({
-    required this.current,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = current == 2;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => onTap(2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedScale(
-              scale: selected ? 1.05 : 1,
-              duration: Duration(milliseconds: 180),
-              child: AnimatedContainer(
-                duration: Duration(milliseconds: 220),
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  gradient: selected
-                      ? LinearGradient(
-                          colors: [
-                            colorScheme.primary,
-                            colorScheme.tertiary,
-                          ],
-                        )
-                      : null,
-                  color: selected
-                      ? null
-                      : colorScheme.primary.withValues(
-                          alpha: .08,
-                        ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: selected
-                      ? [
-                          BoxShadow(
-                            color: colorScheme.primary.withValues(alpha: 0.35),
-                            blurRadius: 12,
-                            offset: Offset(0, 4),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Center(
-                  child: AppIcon(
-                    Icons.qr_code_scanner_rounded,
-                    color:
-                        selected ? colorScheme.onPrimary : colorScheme.primary,
-                    size: AppIconSize.medium,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 2),
-            Text(
-              lang.t('scan_barcode'),
-              style: AppTypography.labelSmall.copyWith(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: selected
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ────────────────────────────────────────────────────────────────
-// Cart navigation item (with live badge)
-// ────────────────────────────────────────────────────────────────
-
 class _CartNavItem extends StatelessWidget {
   final int count;
   final int index;
   final int current;
-  final void Function(int) onTap;
+  final ValueChanged<int> onTap;
 
   const _CartNavItem({
     required this.count,
@@ -412,85 +389,133 @@ class _CartNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = index == current;
     final colorScheme = Theme.of(context).colorScheme;
+    final activeColor = AppColors.primary;
+    final iconColor =
+        selected ? AppMaterialColors.white : colorScheme.onSurface;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => onTap(index),
-        borderRadius: AppRadius.mdRadius,
-        child: AnimatedScale(
-          scale: selected ? 1.04 : 1,
-          duration: Duration(milliseconds: 180),
-          child: AnimatedContainer(
-            duration: Duration(milliseconds: 220),
-            padding: EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 4,
-            ),
-            decoration: BoxDecoration(
-              color: selected
-                  ? colorScheme.primary.withValues(alpha: .08)
-                  : Colors.transparent,
-              borderRadius: AppRadius.mdRadius,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Stack(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: lang.t('cart'),
+      child: Material(
+        color: AppMaterialColors.transparent,
+        child: InkWell(
+          onTap: () => onTap(index),
+          borderRadius: AppRadius.pillRadius,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              SizedBox(
+                width: 50,
+                height: 50,
+                child: Stack(
+                  alignment: Alignment.center,
                   clipBehavior: Clip.none,
                   children: [
-                    AnimatedSwitcher(
-                      duration: Duration(milliseconds: 180),
-                      child: AppIcon(
-                        Icons.shopping_cart_rounded,
-                        key: ValueKey(selected),
-                        size: AppIconSize.medium,
-                        color: selected
-                            ? colorScheme.primary
-                            : colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (count > 0)
-                      PositionedDirectional(
-                        top: -4,
-                        end: -8,
-                        child: Container(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                          constraints:
-                              BoxConstraints(minWidth: 16, minHeight: 16),
-                          decoration: BoxDecoration(
-                            color: colorScheme.error,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Center(
-                            child: Text(
-                              count > 99 ? '99+' : '$count',
-                              style: AppTypography.labelSmall.copyWith(
-                                color: colorScheme.onError,
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                              ),
+                    if (selected)
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: activeColor.withValues(alpha: .28),
+                              blurRadius: 12,
+                              spreadRadius: 1,
                             ),
-                          ),
+                          ],
                         ),
                       ),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      width: selected ? 44 : 40,
+                      height: selected ? 44 : 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: selected
+                            ? activeColor
+                            : AppMaterialColors.transparent,
+                        border: selected
+                            ? Border.all(
+                                color: AppMaterialColors.white, width: 3)
+                            : null,
+                      ),
+                      child: Center(
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 160),
+                              transitionBuilder: (child, animation) =>
+                                  ScaleTransition(
+                                scale: animation,
+                                child: child,
+                              ),
+                              child: AppIcon(
+                                selected
+                                    ? Icons.shopping_cart_outlined
+                                    : Icons.shopping_cart_rounded,
+                                key: ValueKey(selected),
+                                size: AppIconSize.medium,
+                                color: iconColor,
+                              ),
+                            ),
+                            if (count > 0)
+                              PositionedDirectional(
+                                top: -7,
+                                end: -9,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 1,
+                                  ),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 17,
+                                    minHeight: 17,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.error,
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.pill),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      count > 99 ? '99+' : '$count',
+                                      style: AppTypography.labelSmall.copyWith(
+                                        color: colorScheme.onError,
+                                        fontSize: AppVisualFontSizes.n9,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                SizedBox(height: 2),
-                Text(
+              ),
+              const SizedBox(height: 1),
+              Flexible(
+                child: Text(
                   lang.t('cart'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: AppTypography.labelSmall.copyWith(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: selected
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
+                    fontSize: AppVisualFontSizes.n10,
+                    height: 1.05,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? activeColor : colorScheme.onSurface,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

@@ -1,4 +1,5 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'dart:collection';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -23,9 +24,9 @@ class ProductSearchController extends GetxController {
   bool _isLoading = false;
   String? _error;
 
-  List<String> get recentSearches => List.unmodifiable(_recentSearches);
+  List<String> get recentSearches => UnmodifiableListView(_recentSearches);
   String get query => _query;
-  List<ProductModel> get results => List.unmodifiable(_results);
+  List<ProductModel> get results => UnmodifiableListView(_results);
   bool get isLoading => _isLoading;
   String? get error => _error;
 

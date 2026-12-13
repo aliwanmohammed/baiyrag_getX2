@@ -1,9 +1,10 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:get/get.dart';
 
 import '../domain/repositories/order_repository.dart';
 import '../models/order_model.dart';
 import '../../auth/controllers/auth_controller.dart';
+import '../../../core/services/session_events.dart';
 import '../../../core/design_system/components/feedback/app_error_message.dart';
 
 class OrdersController extends GetxController {
@@ -26,10 +27,43 @@ class OrdersController extends GetxController {
 
   int _currentPage = 1;
   bool _hasMore = true;
+  int _requestGeneration = 0;
   bool get hasMore => _hasMore;
+
+  @override
+  void onInit() {
+    super.onInit();
+    SessionEvents.addUserDataClearedListener(clearUserData);
+  }
+
+  @override
+  void onClose() {
+    SessionEvents.removeUserDataClearedListener(clearUserData);
+    super.onClose();
+  }
+
+  /// Drops the signed-out user's orders. Bumping the generation makes any
+  /// in-flight page request discard its result.
+  void clearUserData() {
+    _requestGeneration++;
+    _orders.clear();
+    _currentPage = 1;
+    _hasMore = true;
+    _loading = false;
+    _loadingMore = false;
+    _error = null;
+    update();
+  }
 
   Future<void> loadOrders({bool refresh = false}) async {
     if (_loading) return;
+
+    final requestGeneration = ++_requestGeneration;
+
+    if (refresh) {
+      _currentPage = 1;
+      _hasMore = true;
+    }
 
     if (!_auth.isLoggedIn) return;
 
@@ -39,6 +73,8 @@ class OrdersController extends GetxController {
 
     try {
       final response = await _repository.getOrders(page: 1);
+
+      if (requestGeneration != _requestGeneration) return;
 
       if (response.isSuccess && response.data != null) {
         _orders.clear();
@@ -65,11 +101,14 @@ class OrdersController extends GetxController {
 
     if (!_auth.isLoggedIn) return;
 
+    final requestGeneration = _requestGeneration;
     _loadingMore = true;
     update();
 
     try {
       final response = await _repository.getOrders(page: _currentPage);
+
+      if (requestGeneration != _requestGeneration) return;
 
       if (response.isSuccess && response.data != null) {
         final newOrders = response.data!.items;
@@ -87,7 +126,7 @@ class OrdersController extends GetxController {
         }
       }
     } catch (e) {
-      // Silently fail loadMore or handle appropriately
+      // Keep the existing list visible; the next loadMore can retry.
     } finally {
       _loadingMore = false;
       update();

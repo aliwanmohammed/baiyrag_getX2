@@ -1,10 +1,10 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/app/theme/app_colors.dart';
-import 'package:bhm_supermarket/app/theme/app_radius.dart';
-import 'package:bhm_supermarket/app/theme/app_spacing.dart';
-import 'package:bhm_supermarket/core/design_system/components/app_icon.dart';
-import 'package:bhm_supermarket/core/design_system/patterns/app_responsive.dart';
-import 'package:bhm_supermarket/core/widgets/app_page_header.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/components/app_icon.dart';
+import 'package:kafo_hypermarket/core/design_system/patterns/app_responsive.dart';
+import 'package:kafo_hypermarket/core/widgets/app_page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/product_controller.dart';
@@ -72,9 +72,10 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
     var filtered = List<ProductModel>.from(products);
 
     if (_searchQuery.isNotEmpty) {
+      final query = _searchQuery.toLowerCase();
       filtered = filtered
           .where(
-            (p) => p.name.toLowerCase().contains(_searchQuery.toLowerCase()),
+            (p) => p.name.toLowerCase().contains(query),
           )
           .toList();
     }
@@ -96,15 +97,6 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ProductController>(builder: (_) => _buildGetX0(context));
-  }
-
-  Widget _buildGetX0(BuildContext context) {
-    final controller = Get.find<ProductController>();
-
-    // final products = controller.products;
-    // final isLoading = controller.isLoading;
-    // final error = controller.error;
     final title = widget.categoryName ??
         (widget.categoryId == 'special_offers'
             ? lang.t('offers')
@@ -123,15 +115,13 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
               PopupMenuItem(
                   value: 'price_asc', child: Text(lang.t('price_low_high'))),
               PopupMenuItem(
-                value: 'price_desc',
-                child: Text(lang.t('price_high_low')),
-              ),
+                  value: 'price_desc', child: Text(lang.t('price_high_low'))),
               PopupMenuItem(value: 'name', child: Text(lang.t('name'))),
             ],
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: Size.fromHeight(56),
+          preferredSize: const Size.fromHeight(56),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
@@ -154,7 +144,9 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
         ),
       ),
       body: AppConstrainedContent(
-        child: _buildBody(controller),
+        child: GetBuilder<ProductController>(
+          builder: (controller) => _buildBody(controller),
+        ),
       ),
     );
   }

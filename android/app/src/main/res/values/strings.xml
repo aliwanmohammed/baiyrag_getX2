@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher label. Keep it SHORT: Android launchers truncate long names
+         (the previous "كفو هايبر ماركت" showed as "كفو هايبر مارك..."). -->
+    <string name="app_name">كفو</string>
+</resources>

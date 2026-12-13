@@ -1,15 +1,16 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/core/widgets/app_message.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/widgets/app_button.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
 import '../../../app/localization/language_controller.dart';
 import '../../../app/widgets/app_cached_image.dart';
 import '../../../app/widgets/app_price.dart';
 import '../../../core/models/product_model.dart';
-import '../../cart/controllers/cart_controller.dart';
-import '../../ads/controllers/offers_controller.dart';
+import '../services/product_cart_actions.dart';
 
 class ProductQuickView extends StatelessWidget {
   final ProductModel product;
@@ -41,7 +42,7 @@ class ProductQuickView extends StatelessWidget {
                   height: 5,
                   decoration: BoxDecoration(
                     color: AppColors.outline,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppVisualRadii.n20),
                   ),
                 ),
               ),
@@ -72,30 +73,12 @@ class ProductQuickView extends StatelessWidget {
                 onPressed: () {
                   if (product.units.isEmpty) return;
 
-                  final unit = product.units.first;
-                  final offerUnit = Get.find<OffersController>().productUnitOffer(
-                        productId: product.id,
-                        unitId: unit.id,
-                      );
+                  ProductCartActions.addDefaultUnit(product: product);
 
-                  Get.find<CartController>().addItem(
-                        product: product,
-                        unit: unit,
-                        unitPrice: offerUnit?.price ?? unit.price,
-                        originalPrice: offerUnit?.oldPrice ?? unit.price,
-                      );
-
-                  // Capture before pop to avoid stale context
-                  final scaffoldMsg = ScaffoldMessenger.of(context);
+                  // The root overlay persists even after this sheet is popped.
+                  AppMessage.success(
+                      context, '${product.name} ${lang.t('added_to_cart')}');
                   Navigator.pop(context);
-
-                  scaffoldMsg.showSnackBar(
-                    SnackBar(
-                      content: Text('${product.name} ${lang.t('added_to_cart')}'),
-                      behavior: SnackBarBehavior.floating,
-                      duration: Duration(seconds: 2),
-                    ),
-                  );
                 },
               ),
               SizedBox(height: 10),

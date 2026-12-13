@@ -1,13 +1,14 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/core/widgets/app_message.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/widgets/app_message.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
 
 import '../../../app/router/app_routes.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/utils/validators.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../models/user_model.dart';
@@ -217,9 +218,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text(
                       lang.t('app_name'),
                       style: AppTypography.titleLarge.copyWith(
-                        color: Colors.white,
+                        color: AppMaterialColors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 21,
+                        fontSize: AppVisualFontSizes.n21,
                       ),
                     ),
 
@@ -228,10 +229,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text(
                       lang.t('smart_shopping_tagline'),
                       style: AppTypography.bodyMedium.copyWith(
-                        color: Colors.white.withValues(
+                        color: AppMaterialColors.white.withValues(
                           alpha: 0.92,
                         ),
-                        fontSize: 13.5,
+                        fontSize: AppVisualFontSizes.n13_5,
                       ),
                     ),
 

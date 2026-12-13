@@ -1,36 +1,28 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_radius.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../../core/design_system/components/app_button.dart';
 import '../../../../core/design_system/components/app_icon.dart';
 import '../../../../core/design_system/components/app_text_field.dart';
 
 class ManualBarcodeSheet extends StatefulWidget {
-  final Future<void> Function(String barcode) onSubmit;
-  final bool isLoading;
-
   const ManualBarcodeSheet({
     super.key,
-    required this.onSubmit,
-    this.isLoading = false,
   });
 
-  static Future<void> show({
-    required BuildContext context,
-    required Future<void> Function(String barcode) onSubmit,
-  }) {
-    return showModalBottomSheet(
+  /// The sheet returns the typed code; lookup starts AFTER the sheet closes.
+  static Future<String?> show({required BuildContext context}) {
+    return showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppMaterialColors.transparent,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
-        child: ManualBarcodeSheet(onSubmit: onSubmit),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: const ManualBarcodeSheet(),
       ),
     );
   }
@@ -41,7 +33,6 @@ class ManualBarcodeSheet extends StatefulWidget {
 
 class _ManualBarcodeSheetState extends State<ManualBarcodeSheet> {
   late final TextEditingController _controller;
-  bool _submitting = false;
 
   @override
   void initState() {
@@ -55,28 +46,11 @@ class _ManualBarcodeSheetState extends State<ManualBarcodeSheet> {
     super.dispose();
   }
 
-  Future<void> _handleSubmit() async {
+  void _handleSubmit() {
     final code = _controller.text.trim();
-    if (code.isEmpty) {
-      return;
-    }
-
-    setState(() {
-      _submitting = true;
-    });
-
-    try {
-      await widget.onSubmit(code);
-      if (mounted) {
-        Navigator.of(context).pop();
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _submitting = false;
-        });
-      }
-    }
+    if (code.isEmpty) return;
+    // Pop first. Prevent product modal being covered by the manual entry modal.
+    Navigator.of(context).pop(code);
   }
 
   @override
@@ -91,7 +65,7 @@ class _ManualBarcodeSheetState extends State<ManualBarcodeSheet> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: AppMaterialColors.black.withValues(alpha: 0.15),
             blurRadius: 20,
             offset: Offset(0, -4),
           ),
@@ -151,7 +125,7 @@ class _ManualBarcodeSheetState extends State<ManualBarcodeSheet> {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'اكتب الرقم المطبوع أسفل الباركود على المنتج',
+                      lang.t('barcode_manual_help'),
                       style: AppTypography.bodySmall.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -168,7 +142,7 @@ class _ManualBarcodeSheetState extends State<ManualBarcodeSheet> {
             textDirection: TextDirection.ltr,
             child: AppTextField(
               controller: _controller,
-              hint: 'e.g. 6281003301234',
+              hint: lang.t('barcode_manual_hint'),
               keyboardType: TextInputType.number,
               prefixIcon: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 12),
@@ -188,12 +162,9 @@ class _ManualBarcodeSheetState extends State<ManualBarcodeSheet> {
             icon: AppIcon(
               Icons.search_rounded,
               size: AppIconSize.small,
-              color: Colors.white,
+              color: AppMaterialColors.white,
             ),
             size: AppButtonSize.large,
-            state: (_submitting || widget.isLoading)
-                ? AppButtonState.loading
-                : AppButtonState.defaultState,
             onPressed: _handleSubmit,
           ),
         ],

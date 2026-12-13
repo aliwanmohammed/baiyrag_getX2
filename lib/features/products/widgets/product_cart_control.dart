@@ -1,18 +1,19 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/features/products/models/product_unit_model.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/features/products/models/product_unit_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../core/network/api_response.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/models/product_model.dart';
+import '../../../core/network/api_response.dart';
 import '../../../core/widgets/app_message.dart';
 import '../../../core/widgets/loading_widget.dart';
-import '../../ads/controllers/offers_controller.dart';
 import '../../cart/controllers/cart_controller.dart';
+import '../services/product_cart_actions.dart';
 
 class ProductCartControl extends StatelessWidget {
   final ProductModel product;
@@ -64,28 +65,17 @@ class ProductCartControl extends StatelessWidget {
     bool isProcessing,
   ) {
     return Material(
-      color: Colors.transparent,
+      color: AppMaterialColors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppVisualRadii.n6),
         onTap: isProcessing
             ? null
             : () async {
-                final offerUnit = selectedUnit == null
-                    ? null
-                    : Get.find<OffersController>().productUnitOffer(
-                        productId: product.id,
-                        unitId: selectedUnit.id,
-                      );
-
                 final response = selectedUnit == null
-                    ? ApiResponse.failure(lang.t('unit_not_selected'))
-                    : await Get.find<CartController>().addItem(
-                        product: product,
-                        unit: selectedUnit,
-                        unitPrice: offerUnit?.price ?? selectedUnit.price,
-                        originalPrice:
-                            offerUnit?.oldPrice ?? selectedUnit.price,
-                      );
+                    ? await Future.value(
+                        ApiResponse.failure(lang.t('unit_not_selected')),
+                      )
+                    : await ProductCartActions.addDefaultUnit(product: product);
 
                 if (!context.mounted) {
                   return;
@@ -108,12 +98,12 @@ class ProductCartControl extends StatelessWidget {
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(AppRadius.sm),
               border: Border.all(
-                color: Color(0xff39BFE7), // Intentional Exception
+                color: AppVisualColors.cFF39BFE7, // Intentional Exception
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(
+                  color: AppMaterialColors.black.withValues(
                       alpha:
                           .08), // Intentional Exception to retain specific blur
                   blurRadius: 10,
@@ -126,12 +116,12 @@ class ProductCartControl extends StatelessWidget {
                     child: AppLoading(
                       type: AppLoadingType.dots,
                       size: 12,
-                      color: Color(0xff39BFE7),
+                      color: AppVisualColors.cFF39BFE7,
                     ),
                   )
                 : AppIcon(
                     Icons.add_rounded,
-                    color: Color(0xff39BFE7),
+                    color: AppVisualColors.cFF39BFE7,
                     size: AppIconSize.small,
                   ),
           ),

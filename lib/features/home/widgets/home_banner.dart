@@ -1,13 +1,15 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../../../core/design_system/components/feedback/app_loading.dart';
+import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
 
-import 'package:bhm_supermarket/app/design/app_curves.dart';
-import 'package:bhm_supermarket/app/design/app_durations.dart';
-import 'package:bhm_supermarket/features/ads/controllers/ads_controller.dart';
-
+import 'package:kafo_hypermarket/app/design/app_curves.dart';
+import 'package:kafo_hypermarket/app/design/app_durations.dart';
+import 'package:kafo_hypermarket/app/router/app_routes.dart';
+import 'package:kafo_hypermarket/features/ads/controllers/ads_controller.dart';
+import '../../../core/design_system/components/feedback/app_loading.dart';
 import '../../ads/widgets/network_banner_card.dart';
 import 'home_header.dart';
 
@@ -27,17 +29,17 @@ class _HomeBannerState extends State<HomeBanner> {
   @override
   void initState() {
     super.initState();
-
     _controller = PageController(viewportFraction: 1.0);
-
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) => _autoScroll());
+    _timer = Timer.periodic(
+      const Duration(seconds: 4),
+      (_) => _autoScroll(),
+    );
   }
 
   void _autoScroll() {
     if (!_controller.hasClients) return;
 
     final ads = Get.find<AdsController>().ads;
-
     if (ads.length <= 1) return;
 
     final nextPage = (_page + 1) % ads.length;
@@ -49,6 +51,11 @@ class _HomeBannerState extends State<HomeBanner> {
     );
   }
 
+  void _openAds() {
+    if (!mounted) return;
+    context.push(AppRoutes.ads);
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -58,18 +65,20 @@ class _HomeBannerState extends State<HomeBanner> {
 
   @override
   Widget build(BuildContext context) {
-  return GetBuilder<AdsController>(
-    builder: (_) => _buildGetX0(context));
+    return GetBuilder<AdsController>(
+      builder: (_) => _buildContent(context),
+    );
   }
 
-  Widget _buildGetX0(BuildContext context) {
+  Widget _buildContent(BuildContext context) {
     final controller = Get.find<AdsController>();
     final ads = controller.ads;
 
     if (controller.loading) {
-      return const SizedBox(
-        height: 245,
-        child: Center(child: AppLoading(type: AppLoadingType.dots, size: 18)),
+      return SizedBox.expand(
+        child: Center(
+          child: AppLoading(type: AppLoadingType.dots, size: 18),
+        ),
       );
     }
 
@@ -77,13 +86,9 @@ class _HomeBannerState extends State<HomeBanner> {
       return const SizedBox.shrink();
     }
 
-    return SizedBox(
-      height: 245,
+    return SizedBox.expand(
       child: Stack(
         children: [
-          // ─────────────────────────────────────────────────────────
-          // 1. Banner PageView (The actual visual background)
-          // ─────────────────────────────────────────────────────────
           Positioned.fill(
             child: PageView.builder(
               controller: _controller,
@@ -91,40 +96,36 @@ class _HomeBannerState extends State<HomeBanner> {
               physics: const BouncingScrollPhysics(),
               onPageChanged: (index) {
                 if (!mounted) return;
-
-                setState(() {
-                  _page = index;
-                });
+                setState(() => _page = index);
               },
               itemBuilder: (context, index) {
-                return NetworkBannerCard(ad: ads[index]);
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _openAds,
+                  child: NetworkBannerCard(
+                    ad: ads[index],
+                    onTap: _openAds,
+                  ),
+                );
               },
             ),
           ),
-
-          // ─────────────────────────────────────────────────────────
-          // 2. Header Overlay (Top Overlay)
-          // ─────────────────────────────────────────────────────────
           Positioned(
-            top: 8,
+            // offset status bar حتى يظهر HomeHeader تحت شريط الحالة
+            top: MediaQuery.of(context).padding.top + 8,
             left: 16,
             right: 16,
             child: HomeHeader(isOverlay: true),
           ),
-
-          // ─────────────────────────────────────────────────────────
-          // 3. Page Indicators (Bottom Overlay)
-          // ─────────────────────────────────────────────────────────
           if (ads.length > 1)
             Positioned(
-              bottom: 10,
+              bottom: 28,
               left: 0,
               right: 0,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(ads.length, (index) {
                   final active = index == _page;
-
                   return AnimatedContainer(
                     duration: AppDurations.normal,
                     curve: Curves.easeOut,
@@ -133,9 +134,9 @@ class _HomeBannerState extends State<HomeBanner> {
                     height: 6,
                     decoration: BoxDecoration(
                       color: active
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(3),
+                          ? AppMaterialColors.white
+                          : AppMaterialColors.white.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(AppVisualRadii.n3),
                     ),
                   );
                 }),

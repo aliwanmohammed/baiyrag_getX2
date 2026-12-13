@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/services/secure_storage_service.dart';
+import '../../core/controllers/app_actions_controller.dart';
 import '../../features/address/data/datasources/address_remote_datasource.dart';
 import '../../features/address/data/repositories/address_repository_impl.dart';
 import '../../features/address/domain/repositories/address_repository.dart';
@@ -41,6 +42,9 @@ import '../../features/admin/domain/repositories/admin_reports_repository.dart';
 import '../../features/info/data/datasources/info_remote_datasource.dart';
 import '../../features/info/data/repositories/info_repository_impl.dart';
 import '../../features/info/domain/repositories/info_repository.dart';
+import '../../features/notifications/data/datasources/notification_remote_datasource.dart';
+import '../../features/notifications/data/repositories/notification_repository_impl.dart';
+import '../../features/notifications/domain/repositories/notification_repository.dart';
 
 /// GetX dependency composition root.
 ///
@@ -54,6 +58,11 @@ class DependencyInjection {
     Get.lazyPut<ApiClient>(() => ApiClient.instance, fenix: true);
     Get.lazyPut<SecureStorageService>(
       () => SecureStorageService.instance,
+      fenix: true,
+    );
+
+    Get.lazyPut<AppActionsController>(
+      () => AppActionsController(),
       fenix: true,
     );
 
@@ -138,6 +147,13 @@ class DependencyInjection {
     Get.lazyPut<InfoRepository>(
       () => InfoRepositoryImpl(
         InfoRemoteDataSource(Get.find<ApiClient>().dio),
+      ),
+      fenix: true,
+    );
+    
+    Get.lazyPut<NotificationRepository>(
+      () => NotificationRepositoryImpl(
+        NotificationRemoteDataSource(Get.find<ApiClient>().dio),
       ),
       fenix: true,
     );

@@ -1,8 +1,10 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../design_system/components/app_icon.dart';
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 
 // ════════════════════════════════════════════════════════════
 // AppDialog — مكوّن الـ Dialog الموحّد للتطبيق
@@ -32,6 +34,7 @@ class AppDialog {
     String cancelText = 'إلغاء',
     bool isDanger = false,
     bool isLoading = false,
+    IconData? icon,
   }) {
     return showDialog<bool>(
       context: context,
@@ -42,6 +45,7 @@ class AppDialog {
         confirmText: confirmText,
         cancelText: cancelText,
         isDanger: isDanger,
+        icon: icon,
       ),
     );
   }
@@ -70,15 +74,16 @@ class AppDialog {
   /// Dialog تسجيل الدخول المطلوب.
   static Future<bool?> loginRequired(
     BuildContext context, {
-    String message = 'يجب تسجيل الدخول لاستخدام هذه الميزة.',
+    String? message,
   }) {
     return confirm(
       context,
-      title: 'تسجيل الدخول مطلوب',
-      message: message,
-      confirmText: 'تسجيل الدخول',
-      cancelText: 'لاحقاً',
+      title: lang.t('login_required_title'),
+      message: message ?? lang.t('login_required_action'),
+      confirmText: lang.t('login'),
+      cancelText: lang.t('later'),
       isDanger: false,
+      icon: Icons.lock_outline_rounded,
     );
   }
 }
@@ -93,6 +98,7 @@ class _ConfirmDialog extends StatelessWidget {
   final String confirmText;
   final String cancelText;
   final bool isDanger;
+  final IconData? icon;
 
   const _ConfirmDialog({
     required this.title,
@@ -100,18 +106,21 @@ class _ConfirmDialog extends StatelessWidget {
     required this.confirmText,
     required this.cancelText,
     required this.isDanger,
+    this.icon,
   });
 
   Color get _accentColor => isDanger ? AppColors.error : AppColors.primary;
   Color get _accentLight =>
       isDanger ? AppColors.errorLight : AppColors.primaryExtraLight;
   IconData get _icon =>
-      isDanger ? Icons.warning_amber_rounded : Icons.help_outline_rounded;
+      icon ??
+      (isDanger ? Icons.warning_amber_rounded : Icons.help_outline_rounded);
 
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppVisualRadii.n22)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
@@ -128,9 +137,10 @@ class _ConfirmDialog extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: _accentLight,
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.circular(AppVisualRadii.n13),
                   ),
-                  child: AppIcon(_icon, color: _accentColor, size: AppIconSize.medium),
+                  child: AppIcon(_icon,
+                      color: _accentColor, size: AppIconSize.medium),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -147,7 +157,7 @@ class _ConfirmDialog extends StatelessWidget {
                       Text(
                         message,
                         style: AppTypography.bodySmall.copyWith(
-                          fontSize: 13,
+                          fontSize: AppVisualFontSizes.n13,
                           color: AppColors.textSecondary,
                           height: 1.6,
                         ),
@@ -178,10 +188,10 @@ class _ConfirmDialog extends StatelessWidget {
                   onPressed: () => Navigator.pop(context, true),
                   style: FilledButton.styleFrom(
                     backgroundColor: _accentColor,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppMaterialColors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppVisualRadii.n10),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
@@ -217,7 +227,8 @@ class _InfoDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppVisualRadii.n22)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
@@ -233,7 +244,7 @@ class _InfoDialog extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: AppColors.infoLight,
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.circular(AppVisualRadii.n13),
                   ),
                   child: const AppIcon(
                     Icons.info_outline_rounded,
@@ -256,7 +267,7 @@ class _InfoDialog extends StatelessWidget {
                       Text(
                         message,
                         style: AppTypography.bodySmall.copyWith(
-                          fontSize: 13,
+                          fontSize: AppVisualFontSizes.n13,
                           color: AppColors.textSecondary,
                           height: 1.6,
                         ),
@@ -273,10 +284,10 @@ class _InfoDialog extends StatelessWidget {
                 onPressed: () => Navigator.pop(context),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppMaterialColors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppVisualRadii.n10),
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,

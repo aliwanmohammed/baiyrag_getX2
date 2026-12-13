@@ -1,8 +1,8 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../core/design_system/components/app_icon.dart';
+import '../../../core/design_system/components/app_contact_action_tile.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
@@ -180,18 +180,24 @@ class _ContactContent extends StatelessWidget {
       separatorBuilder: (_, __) => SizedBox(height: AppSpacing.sm),
       itemBuilder: (_, i) {
         final item = items[i];
-        return ListTile(
-          leading: AppIcon(
-            _iconForType(item.type),
-            color: Theme.of(context).colorScheme.primary,
-            size: AppIconSize.medium,
-          ),
-          title: Text(item.title(_isArabic), style: AppTypography.titleMedium),
-          subtitle: Text(item.value(_isArabic)),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.xs,
-          ),
+        final type = item.type.toLowerCase();
+        final isPhone =
+            type == 'phone' || type == 'telephone' || type == 'whatsapp';
+        final isMap = type == 'location' || type == 'address';
+        return AppContactActionTile(
+          title: item.title(_isArabic),
+          value: item.value(_isArabic),
+          icon: _iconForType(item.type),
+          copyLabel: isMap ? lang.t('copy_address') : lang.t('copy_number'),
+          copySuccessMessage: type == 'location' || type == 'address'
+              ? lang.t('address_copied')
+              : lang.t('number_copied'),
+          callLabel: lang.t('call'),
+          callErrorMessage: lang.t('call_unavailable'),
+          mapLabel: lang.t('open_maps'),
+          mapErrorMessage: lang.t('maps_open_error'),
+          canCall: isPhone,
+          canMap: isMap,
         );
       },
     );

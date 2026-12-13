@@ -1,7 +1,8 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/services/session_events.dart';
 import '../../address/controllers/address_controller.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../coupons/controllers/coupon_controller.dart';
@@ -46,10 +47,31 @@ class CheckoutController extends GetxController {
           appliedSubtotal: _couponSubtotal, currentSubtotal: _cart.subtotal);
 
   @override
+  void onInit() {
+    super.onInit();
+    SessionEvents.addUserDataClearedListener(clearUserData);
+  }
+
+  @override
   void onClose() {
+    SessionEvents.removeUserDataClearedListener(clearUserData);
     couponTextController.dispose();
     notesTextController.dispose();
     super.onClose();
+  }
+
+  /// Resets the checkout draft (coupon, notes, payment method) of the
+  /// signed-out user.
+  void clearUserData() {
+    _paymentMethod = PaymentMethod.cash;
+    _discountAmount = 0;
+    _couponSubtotal = null;
+    _appliedCouponCode = null;
+    _couponLoading = false;
+    _isPlacing = false;
+    couponTextController.clear();
+    notesTextController.clear();
+    update();
   }
 
   void setPaymentMethod(PaymentMethod method) {
@@ -60,8 +82,12 @@ class CheckoutController extends GetxController {
 
   Future<CouponActionResult> applyCoupon() async {
     final code = couponTextController.text.trim().toUpperCase();
-    if (code.isEmpty)
+    if (code.isEmpty) {
       return CouponActionResult.failure(lang.t('enter_coupon_first'));
+    }
+    if (_couponLoading) {
+      return CouponActionResult.failure(lang.t('please_wait'));
+    }
     _couponLoading = true;
     update();
     try {
@@ -92,11 +118,15 @@ class CheckoutController extends GetxController {
   }
 
   Future<CheckoutActionResult> placeOrder() async {
-    if (couponNeedsRecheck)
-      return CheckoutActionResult.failure(lang.t('cart_changed_coupon'),
-          title: lang.t('coupon_expired'));
-    if (_address.selectedAddress == null)
+    if (couponNeedsRecheck) {
+      return CheckoutActionResult.failure(
+        lang.t('cart_changed_coupon'),
+        title: lang.t('coupon_expired'),
+      );
+    }
+    if (_address.selectedAddress == null) {
       return CheckoutActionResult.addressRequired();
+    }
     if (_cart.isEmpty) {
       return CheckoutActionResult.failure(lang.t('cart_empty'));
     }
@@ -113,9 +143,11 @@ class CheckoutController extends GetxController {
     if (orderItems.isEmpty) {
       return CheckoutActionResult.failure(lang.t('cart_must_have_product'));
     }
-    if (_isPlacing)
+    if (_isPlacing) {
       return CheckoutActionResult.failure(
-          lang.t('order_submission_in_progress'));
+        lang.t('order_submission_in_progress'),
+      );
+    }
 
     _isPlacing = true;
     update();

@@ -1,8 +1,9 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../app/widgets/app_cached_image.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../models/cart_item_model.dart';
@@ -43,7 +44,8 @@ class CartItemCard extends StatelessWidget {
                   ? Center(
                       child: Text('🛍️',
                           style: TextStyle(
-                              fontSize: 32)), // Intentional component dimension
+                              fontSize: AppVisualFontSizes
+                                  .n32)), // Intentional component dimension
                     )
                   : AppCachedImage(
                       imageUrl: item.product.image,
@@ -177,7 +179,7 @@ class _QtyBtn extends StatelessWidget {
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-            color: isAdd ? colorScheme.primary : Colors.transparent,
+            color: isAdd ? colorScheme.primary : AppMaterialColors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: AppIcon(

@@ -5,6 +5,7 @@ import '../../../app/router/app_navigator.dart';
 import '../../../app/router/app_routes.dart';
 import '../../api/api_endpoints.dart';
 import '../../services/secure_storage_service.dart';
+import '../../services/session_events.dart';
 
 /// Adds the stored Bearer token and transparently refreshes an expired token.
 ///
@@ -49,13 +50,15 @@ class AuthInterceptor extends Interceptor {
 
     final path = _normalize(err.requestOptions.path);
 
-    // Login/logout/refresh 401s are not session-refresh candidates.
-    if (path == '/login' || path == '/logout' || path == '/refresh') {
-      handler.next(err);
-      return;
-    }
-
-    if (!_isSessionProtectedPath(path)) {
+    // Login/register/logout/refresh 401s are not session-refresh candidates.
+    // Every other endpoint (including /admin/*, /reports/*, /coupons, /users,
+    // /upload ...) is eligible: a 401 for a request that carried a stored
+    // token always means "the access token is no longer valid". Guests are
+    // handled below (no stored token => plain 401, no redirect).
+    if (path == '/login' ||
+        path == '/register' ||
+        path == '/logout' ||
+        path == '/refresh') {
       handler.next(err);
       return;
     }
@@ -139,17 +142,24 @@ class AuthInterceptor extends Interceptor {
   }
 
   Future<void> _expireSessionAndRedirect() async {
-    await SecureStorageService.instance.clearAll();
+    // Read the location first: the moment AuthController is notified the
+    // router may already redirect away from it.
+    final currentLocation = _currentLocation();
+
+    await SecureStorageService.instance.clearSession();
+
+    // Keep AuthController (router guard source of truth) and every
+    // user-scoped controller in sync with the cleared storage. Without this,
+    // AuthController would still report "logged in" and the router guard
+    // would bounce the user away from the login screen.
+    SessionEvents.notifySessionExpired();
 
     if (_redirectingToLogin) return;
     _redirectingToLogin = true;
 
     try {
       final context = rootNavigatorKey.currentContext;
-      if (context != null && context.mounted) {
-        final router = GoRouter.of(context);
-        final currentLocation = router.state.uri.toString();
-
+      if (context != null && context.mounted && currentLocation != null) {
         final isAlreadyLogin = currentLocation == AppRoutes.login ||
             currentLocation.startsWith('${AppRoutes.login}?');
 
@@ -165,31 +175,10 @@ class AuthInterceptor extends Interceptor {
     }
   }
 
-  bool _isSessionProtectedPath(String path) {
-    const exactProtected = {
-      '/me',
-      '/logout',
-      '/orders',
-      '/my-orders',
-      '/favorites',
-      '/notifications',
-      '/addresses',
-      '/locations',
-      '/checkout',
-      '/profile',
-      '/cart',
-    };
-
-    if (exactProtected.contains(path)) return true;
-
-    return path.startsWith('/orders/') ||
-        path.startsWith('/favorites/') ||
-        path.startsWith('/addresses/') ||
-        path.startsWith('/locations/') ||
-        path.startsWith('/notifications/') ||
-        path.startsWith('/checkout/') ||
-        path.startsWith('/delivery/') ||
-        path == '/cart';
+  String? _currentLocation() {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null || !context.mounted) return null;
+    return GoRouter.of(context).state.uri.toString();
   }
 
   String _normalize(String path) {

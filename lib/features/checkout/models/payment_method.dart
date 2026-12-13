@@ -1,4 +1,4 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 
 enum PaymentMethod { cash, card, unknown }
 

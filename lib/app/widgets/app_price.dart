@@ -1,3 +1,4 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -27,13 +28,13 @@ class AppPrice extends StatelessWidget {
   Widget build(BuildContext context) {
     final currentStyle = AppTypography.currentPrice.copyWith(
       color: AppColors.primary,
-      fontSize: 18,
+      fontSize: AppVisualFontSizes.n18,
       fontWeight: FontWeight.w800,
     );
 
     final oldStyle = AppTypography.oldPrice.copyWith(
       color: AppColors.textHint,
-      fontSize: 11,
+      fontSize: AppVisualFontSizes.n11,
       decoration: TextDecoration.lineThrough,
     );
 
@@ -53,7 +54,7 @@ class AppPrice extends StatelessWidget {
         Text(
           "ر.ي",
           style: AppTypography.caption.copyWith(
-            fontSize: 10,
+            fontSize: AppVisualFontSizes.n10,
             color: AppColors.textHint,
           ),
         ),

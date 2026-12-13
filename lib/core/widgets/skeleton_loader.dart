@@ -1,3 +1,4 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 
 class SkeletonLoader extends StatelessWidget {
@@ -8,8 +9,8 @@ class SkeletonLoader extends StatelessWidget {
     return Container(
       height: 180,
       decoration: BoxDecoration(
-        color: Colors.grey.shade300,
-        borderRadius: BorderRadius.circular(18),
+        color: AppMaterialColors.greyShade300,
+        borderRadius: BorderRadius.circular(AppVisualRadii.n18),
       ),
     );
   }

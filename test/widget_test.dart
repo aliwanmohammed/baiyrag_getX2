@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bhm_supermarket/features/navigation/controllers/navigation_controller.dart';
+import 'package:kafo_hypermarket/features/navigation/controllers/navigation_controller.dart';
 
 void main() {
   test('NavigationController changes tab state', () {

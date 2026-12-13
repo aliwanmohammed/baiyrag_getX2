@@ -1,3 +1,4 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/widgets/app_cached_image.dart';
@@ -17,7 +18,7 @@ class ProductImage extends StatelessWidget {
         width: double.infinity,
         height: double.infinity,
         fit: BoxFit.contain,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppMaterialColors.transparent,
         // Cap decode at 2× the display slot (180 px) for HiDPI screens.
         memCacheWidth: 360,
       ),

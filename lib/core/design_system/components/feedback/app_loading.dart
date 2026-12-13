@@ -142,7 +142,7 @@ class _PremiumPageLoadingState extends State<_PremiumPageLoading>
 
   @override
   Widget build(BuildContext context) {
-    final logoAsset = 'assets/images/logos/bhm_logo.png';
+    final logoAsset = 'assets/images/logos/bhm_app_icon_foreground.png';
 
     return AnimatedBuilder(
       animation: _controller,

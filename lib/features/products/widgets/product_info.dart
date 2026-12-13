@@ -1,7 +1,8 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../app/widgets/app_price.dart';
 import '../../../core/models/product_model.dart';
 
@@ -50,15 +51,17 @@ class ProductInfo extends StatelessWidget {
               mainAxisSize: MainAxisSize.max,
               children: [
                 if (oldPrice != null)
-                  Text(
-                    '${oldPrice.toStringAsFixed(2)} ر.ي',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.discount,
-                      decoration: TextDecoration.lineThrough,
-                      decorationColor: AppColors.discount,
-                      fontSize: 10,
+                  Flexible(
+                    child: Text(
+                      '${oldPrice.toStringAsFixed(2)} ر.ي',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.discount,
+                        decoration: TextDecoration.lineThrough,
+                        decorationColor: AppColors.discount,
+                        fontSize: AppVisualFontSizes.n10,
+                      ),
                     ),
                   ),
                 if (oldPrice != null &&
@@ -74,7 +77,7 @@ class ProductInfo extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.caption.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontSize: 10,
+                        fontSize: AppVisualFontSizes.n10,
                       ),
                     ),
                   ),
@@ -87,18 +90,42 @@ class ProductInfo extends StatelessWidget {
           children: [
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppPrice(
-                    price: price,
-                    crossAxisAlignment:
-                        rtl ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  Align(
+                    alignment: rtl
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: rtl
+                          ? AlignmentDirectional.centerEnd
+                          : AlignmentDirectional.centerStart,
+                      child: AppPrice(
+                        price: price,
+                        crossAxisAlignment: rtl
+                            ? CrossAxisAlignment.end
+                            : CrossAxisAlignment.start,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            if (quantityWidget != null) quantityWidget!,
+            if (quantityWidget != null) ...[
+              const SizedBox(width: 8),
+              // Keep the quantity control anchored to the opposite edge.
+              // The surrounding Row follows the app Directionality, so the
+              // price and quantity automatically swap sides in English.
+              Flexible(
+                flex: 0,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 104),
+                  child: quantityWidget!,
+                ),
+              ),
+            ],
           ],
         ),
       ],

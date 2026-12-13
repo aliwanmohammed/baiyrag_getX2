@@ -1,7 +1,7 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart';
 
 enum OrderStatus {
   pending,

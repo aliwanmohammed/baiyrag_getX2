@@ -1,4 +1,5 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:flutter/material.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../../core/design_system/components/feedback/app_loading.dart';
@@ -9,9 +10,9 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 
 // ─────────────────────────────────────────────────────────────
 //  Data model — unchanged public contract
@@ -330,7 +331,7 @@ class _IconCircleButton extends StatelessWidget {
       child: Material(
         color: colorScheme.surface,
         elevation: 2,
-        shadowColor: Colors.black.withValues(
+        shadowColor: AppMaterialColors.black.withValues(
             alpha: 0.12), // INTENTIONAL VISUAL EXCEPTION (Elevation mapping)
         borderRadius: BorderRadius.circular(AppRadius.pill),
         child: InkWell(
@@ -389,7 +390,7 @@ class _MapSection extends StatelessWidget {
               children: [
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.example.bhm_supermarket',
+                  userAgentPackageName: 'kafo.hypermarket.app',
                 ),
               ],
             ),
@@ -442,7 +443,7 @@ class _MapSection extends StatelessWidget {
             // ── Confirm loading overlay ────────────────────────
             if (confirming)
               Container(
-                color: Colors.black.withValues(alpha: 0.25),
+                color: AppMaterialColors.black.withValues(alpha: 0.25),
                 child: Center(
                   child: Container(
                     width: 56, // INTENTIONAL COMPONENT DIMENSION
@@ -452,7 +453,8 @@ class _MapSection extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.lg),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
+                          color:
+                              AppMaterialColors.black.withValues(alpha: 0.12),
                           blurRadius: 16,
                         ),
                       ],
@@ -499,7 +501,8 @@ class _LocationPin extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.black26, // INTENTIONAL VISUAL EXCEPTION
+                color:
+                    AppMaterialColors.black26, // INTENTIONAL VISUAL EXCEPTION
                 blurRadius: 10,
                 offset: Offset(0, 3),
               ),
@@ -542,7 +545,7 @@ class _BottomCard extends StatelessWidget {
         color: colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black
+            color: AppMaterialColors.black
                 .withValues(alpha: 0.06), // INTENTIONAL VISUAL EXCEPTION
             blurRadius: 16,
             offset: Offset(0, -4),

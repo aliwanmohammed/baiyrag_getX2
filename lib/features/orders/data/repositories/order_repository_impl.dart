@@ -1,8 +1,8 @@
-import 'package:bhm_supermarket/core/network/api_response.dart';
-import 'package:bhm_supermarket/core/pagination/pagination_meta.dart';
-import 'package:bhm_supermarket/features/orders/data/datasources/order_remote_datasource.dart';
-import 'package:bhm_supermarket/features/orders/domain/repositories/order_repository.dart';
-import 'package:bhm_supermarket/features/orders/models/order_model.dart';
+import 'package:kafo_hypermarket/core/network/api_response.dart';
+import 'package:kafo_hypermarket/core/pagination/pagination_meta.dart';
+import 'package:kafo_hypermarket/features/orders/data/datasources/order_remote_datasource.dart';
+import 'package:kafo_hypermarket/features/orders/domain/repositories/order_repository.dart';
+import 'package:kafo_hypermarket/features/orders/models/order_model.dart';
 
 class OrderRepositoryImpl implements OrderRepository {
   final OrderRemoteDataSource _remoteDataSource;
@@ -10,7 +10,8 @@ class OrderRepositoryImpl implements OrderRepository {
   OrderRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<ApiResponse<PaginatedResult<List<OrderModel>>>> getOrders({int page = 1}) {
+  Future<ApiResponse<PaginatedResult<List<OrderModel>>>> getOrders(
+      {int page = 1}) {
     return _remoteDataSource.getOrders(page: page);
   }
 

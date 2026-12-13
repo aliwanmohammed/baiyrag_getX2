@@ -1,6 +1,6 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/app/router/app_routes.dart';
-import 'package:bhm_supermarket/core/widgets/app_page_header.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/router/app_routes.dart';
+import 'package:kafo_hypermarket/core/widgets/app_page_header.dart';
 import 'package:flutter/material.dart';
 import '../../../core/widgets/loading_widget.dart';
 import 'package:go_router/go_router.dart';
@@ -9,10 +9,10 @@ import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_icon.dart';
 import '../../ads/models/offer_model.dart';
 import '../../ads/controllers/offers_controller.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_radius.dart';
-import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/app_colors.dart'; // Retained for semantic fallbacks
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_colors.dart'; // Retained for semantic fallbacks
 import '../../../core/design_system/patterns/app_responsive.dart';
 import '../../../core/widgets/app_message.dart';
 import '../../address/controllers/address_controller.dart';
@@ -22,6 +22,7 @@ import '../controllers/checkout_controller.dart';
 
 import '../models/coupon_totals.dart';
 import '../widgets/payment_method_selector.dart';
+import '../widgets/checkout_summary_widgets.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -129,7 +130,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // ── القسم الثاني: العنوان ──────────────────────────────
-                  _sectionTitle(lang.t('delivery_address')),
+                  CheckoutSectionTitle(title: lang.t('delivery_address')),
                   SizedBox(height: AppSpacing.md),
                   if (addressController.selectedAddress != null) ...[
                     AddressCard(address: addressController.selectedAddress!),
@@ -224,7 +225,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   SizedBox(height: AppSpacing.xl),
 
                   // ── القسم الثالث: طريقة الدفع ─────────────────────────
-                  _sectionTitle(lang.t('payment_method')),
+                  CheckoutSectionTitle(title: lang.t('payment_method')),
                   SizedBox(height: AppSpacing.md),
                   PaymentMethodSelector(
                     selectedMethod: checkout.paymentMethod,
@@ -238,7 +239,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   SizedBox(height: AppSpacing.xl),
 
                   // ── كوبون الخصم ───────────────────────────────────────
-                  _sectionTitle(lang.t('coupon')),
+                  CheckoutSectionTitle(title: lang.t('coupon')),
                   SizedBox(height: AppSpacing.md),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -310,7 +311,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   SizedBox(height: AppSpacing.xl),
 
                   // ── القسم الرابع: ملخص الطلب ──────────────────────────
-                  _sectionTitle(lang.t('order_summary')),
+                  CheckoutSectionTitle(title: lang.t('order_summary')),
                   SizedBox(height: AppSpacing.md),
                   Container(
                     padding: EdgeInsets.all(AppSpacing.lg),
@@ -374,9 +375,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               EdgeInsets.symmetric(vertical: AppSpacing.sm),
                           child: Divider(),
                         ),
-                        _summaryRow(lang.t('subtotal'), cart.subtotal),
+                        CheckoutSummaryRow(lang.t('subtotal'), cart.subtotal),
                         if (couponDiscount > 0)
-                          _summaryRow(
+                          CheckoutSummaryRow(
                             lang.t('coupon_discount'),
                             -couponDiscount,
                             color: AppColors.success,
@@ -422,7 +423,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   SizedBox(height: AppSpacing.xl),
 
                   //---------------------------  ملاحظات الطلب  ---------------------------
-                  _sectionTitle(lang.t('order_notes')),
+                  CheckoutSectionTitle(title: lang.t('order_notes')),
                   SizedBox(height: AppSpacing.md),
 
                   TextField(
@@ -491,39 +492,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
         ), // end Scaffold
       ), // end PopScope
-    );
-  }
-
-  Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.bold),
-    );
-  }
-
-  Widget _summaryRow(
-    String label,
-    double value, {
-    bool bold = false,
-    Color? color,
-  }) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label,
-              style: AppTypography.bodyMedium.copyWith(
-                fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-                color: color,
-              )),
-          Text('${value.toStringAsFixed(0)} ر.ي',
-              style: AppTypography.bodyMedium.copyWith(
-                fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-                color: color,
-              )),
-        ],
-      ),
     );
   }
 }

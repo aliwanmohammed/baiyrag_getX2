@@ -56,9 +56,14 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<ApiResponse<void>> logout() async {
-    final response = await _remote.logout();
-    await _storage.clearAll();
-    return response;
+    // The local session must be wiped even if the server call throws
+    // (offline, timeout, ...). Otherwise the user would silently come back
+    // as "logged in" on the next launch.
+    try {
+      return await _remote.logout();
+    } finally {
+      await _storage.clearSession();
+    }
   }
 
   @override
@@ -81,7 +86,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
     // Only a real 401 proves that the stored token is invalid/expired.
     if (response.isUnauthorized) {
-      await _storage.clearAll();
+      // Only the session is invalid: keep language/theme preferences.
+      await _storage.clearSession();
       return null;
     }
 

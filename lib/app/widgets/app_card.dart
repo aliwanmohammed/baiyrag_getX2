@@ -1,3 +1,4 @@
+import 'package:kafo_hypermarket/core/design_system/tokens/app_visual_tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_radius.dart';
@@ -48,14 +49,14 @@ class AppCard extends StatelessWidget {
         boxShadow: AppShadows.subtle,
       ),
       child: Material(
-        color: Colors.transparent,
+        color: AppMaterialColors.transparent,
         borderRadius: radius,
         clipBehavior: clipBehavior,
         child: InkWell(
           onTap: onTap,
           borderRadius: radius,
           splashColor: AppColors.primary.withValues(alpha: .08),
-          highlightColor: Colors.transparent,
+          highlightColor: AppMaterialColors.transparent,
           child: child,
         ),
       ),

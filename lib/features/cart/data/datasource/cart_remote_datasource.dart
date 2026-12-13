@@ -1,4 +1,5 @@
-import 'package:bhm_supermarket/core/datasource/base_remote_datasource.dart';
+import '../../../../core/api/api_endpoints.dart';
+import 'package:kafo_hypermarket/core/datasource/base_remote_datasource.dart';
 import '../../../../core/network/api_response.dart';
 import '../../models/cart_item_model.dart';
 
@@ -8,7 +9,7 @@ class CartRemoteDataSource extends BaseRemoteDataSource {
   /// GET /cart
   Future<ApiResponse<List<CartItemModel>>> getCart() {
     return getPaginated(
-      '/cart',
+      ApiEndpoints.cart,
       parser: (json) {
         return (json as List).map((e) => CartItemModel.fromJson(e)).toList();
       },
@@ -22,7 +23,7 @@ class CartRemoteDataSource extends BaseRemoteDataSource {
     required int quantity,
   }) {
     return postEnvelope<void>(
-      '/cart',
+      ApiEndpoints.cart,
       data: {'product_id': productId, 'unit_id': unitId, 'quantity': quantity},
       parser: (_) {},
     );
@@ -34,7 +35,7 @@ class CartRemoteDataSource extends BaseRemoteDataSource {
     required int quantity,
   }) {
     return putEnvelope<void>(
-      '/cart/$cartId',
+      ApiEndpoints.cartItem(cartId),
       data: {'quantity': quantity},
       parser: (_) {},
     );
@@ -42,11 +43,11 @@ class CartRemoteDataSource extends BaseRemoteDataSource {
 
   /// DELETE /cart/{id}
   Future<ApiResponse<void>> removeItem(String cartId) {
-    return deleteEnvelope('/cart/$cartId');
+    return deleteEnvelope(ApiEndpoints.cartItem(cartId));
   }
 
   /// DELETE /cart
   Future<ApiResponse<void>> clearCart() {
-    return deleteEnvelope('/cart');
+    return deleteEnvelope(ApiEndpoints.cart);
   }
 }

@@ -1,5 +1,5 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
-import 'package:bhm_supermarket/features/orders/controllers/orders_controller.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/features/orders/controllers/orders_controller.dart';
 import 'package:flutter/material.dart';
 import '../../../core/design_system/components/feedback/app_empty_state.dart';
 import '../../../core/design_system/components/feedback/app_error_state.dart';
@@ -8,7 +8,7 @@ import 'package:get/get.dart';
 import '../../../core/widgets/app_page_header.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
-import '../../../app/theme/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
 import '../widgets/order_card.dart';
 
 class OrdersScreen extends StatefulWidget {

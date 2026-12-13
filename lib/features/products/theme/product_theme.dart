@@ -1,4 +1,4 @@
-import 'package:bhm_supermarket/app/theme/app_radius.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_radius.dart';
 
 class ProductTheme {
   ProductTheme._();

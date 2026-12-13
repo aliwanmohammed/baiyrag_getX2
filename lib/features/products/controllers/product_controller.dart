@@ -1,4 +1,5 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'dart:collection';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../../core/models/product_model.dart';
@@ -29,9 +30,9 @@ class ProductController extends GetxController {
 
   ProductModel? get product => _product;
 
-  List<ProductUnitModel> get units => List.unmodifiable(_units);
+  List<ProductUnitModel> get units => UnmodifiableListView(_units);
 
-  List<ProductModel> get related => List.unmodifiable(_related);
+  List<ProductModel> get related => UnmodifiableListView(_related);
 
   bool get isLoading => _isLoading;
 
@@ -220,6 +221,7 @@ class ProductController extends GetxController {
   // ===========================================================================
 
   List<ProductModel> _products = [];
+  final Set<String> _productIds = <String>{};
 
   PaginationMeta? _paginationMeta;
 
@@ -229,7 +231,7 @@ class ProductController extends GetxController {
 
   String _currentCategoryId = '';
 
-  List<ProductModel> get products => List.unmodifiable(_products);
+  List<ProductModel> get products => UnmodifiableListView(_products);
 
   PaginationMeta? get paginationMeta => _paginationMeta;
 
@@ -251,10 +253,12 @@ class ProductController extends GetxController {
 
     try {
       _isLoading = true;
+      _isFetchingMore = false;
       _error = null;
 
       if (refresh || _products.isEmpty) {
         _products = [];
+        _productIds.clear();
         _paginationMeta = null;
       }
 
@@ -270,22 +274,25 @@ class ProductController extends GetxController {
       }
 
       if (response.isSuccess && response.data != null) {
-        _products = List<ProductModel>.from(
-          response.data!.items,
-        );
+        _products = List<ProductModel>.from(response.data!.items);
+        _productIds
+          ..clear()
+          ..addAll(_products.map((product) => product.id));
 
         _paginationMeta = response.data!.meta;
         _error = null;
 
         if (categoryId.isEmpty) {
           _applyOfferFilter();
-          while (_products.isEmpty && hasNextPage) {
-            await loadMore();
+          while (
+              _products.isEmpty && hasNextPage && requestId == _listRequestId) {
+            await _loadMoreForRequest(requestId);
           }
         }
       } else {
         if (refresh) {
           _products = [];
+          _productIds.clear();
           _paginationMeta = null;
         }
 
@@ -303,6 +310,7 @@ class ProductController extends GetxController {
 
       if (refresh) {
         _products = [];
+        _productIds.clear();
         _paginationMeta = null;
       }
 
@@ -320,21 +328,20 @@ class ProductController extends GetxController {
   // ===========================================================================
 
   Future<void> loadMore() async {
-    if (_isFetchingMore) {
-      return;
-    }
-
-    if (_paginationMeta == null) {
-      return;
-    }
-
-    if (!hasNextPage) {
+    if (_isFetchingMore || _paginationMeta == null || !hasNextPage) {
       return;
     }
 
     final requestId = ++_listRequestId;
-    final nextPage = _paginationMeta!.currentPage + 1;
+    await _loadMoreForRequest(requestId);
+  }
 
+  Future<void> _loadMoreForRequest(int requestId) async {
+    if (_isFetchingMore || _paginationMeta == null || !hasNextPage) {
+      return;
+    }
+
+    final nextPage = _paginationMeta!.currentPage + 1;
     _isFetchingMore = true;
     update();
 
@@ -349,9 +356,8 @@ class ProductController extends GetxController {
       }
 
       if (response.isSuccess && response.data != null) {
-        final existingIds = _products.map((p) => p.id).toSet();
         for (final product in response.data!.items) {
-          if (existingIds.add(product.id)) {
+          if (_productIds.add(product.id)) {
             _products.add(product);
           }
         }
@@ -377,12 +383,15 @@ class ProductController extends GetxController {
   }
 
   void _applyOfferFilter() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     _products = _products
         .map((product) {
           final offerUnits = product.units
               .where((unit) =>
                   unit.offer != null &&
-                  _isOfferActive(unit.offer!.startDate, unit.offer!.endDate))
+                  _isOfferActive(
+                      unit.offer!.startDate, unit.offer!.endDate, today))
               .toList();
           return offerUnits.isEmpty
               ? null
@@ -392,9 +401,7 @@ class ProductController extends GetxController {
         .toList();
   }
 
-  bool _isOfferActive(String? startDate, String? endDate) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+  bool _isOfferActive(String? startDate, String? endDate, DateTime today) {
     final start = startDate == null ? null : DateTime.tryParse(startDate);
     final end = endDate == null ? null : DateTime.tryParse(endDate);
     if (start != null &&

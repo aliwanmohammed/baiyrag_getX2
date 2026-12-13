@@ -1,5 +1,6 @@
-import 'package:bhm_supermarket/app/localization/lang.dart';
+import 'package:kafo_hypermarket/app/localization/lang.dart';
 import 'package:get/get.dart';
+import 'unit_barcode_matcher.dart';
 import '../../../core/models/product_model.dart';
 import '../../products/domain/repositories/product_repository.dart';
 import '../../products/models/product_unit_model.dart';
@@ -85,75 +86,94 @@ class BarcodeScannerController extends GetxController {
     update();
 
     try {
-      final response = await _productRepository.getProducts(
-        search: barcode,
-        page: 1,
-      );
-
-      if (!response.isSuccess ||
-          response.data == null ||
-          response.data!.items.isEmpty) {
-        _state = ScannerState.notFound;
-        _errorMessage = lang.t('no_product_for_barcode', {'barcode': barcode});
+      // The existing GET /products?search=... endpoint is a general text
+      // search. Some backends do not include units.barcode in this search.
+      // Always verify the exact unit barcode, never unique_number.
+      final response =
+          await _productRepository.getProducts(search: barcode, page: 1);
+      if (!response.isSuccess || response.data == null) {
+        _state = ScannerState.error;
+        _errorMessage = lang.t('product_search_error_retry');
         _scannedProduct = null;
         _selectedUnit = null;
         update();
         return null;
       }
 
-      final items = response.data!.items;
-
-      // The barcode belongs to the product unit, not the product itself.
       ProductModel? matchedProduct;
       int matchedUnitIndex = 0;
 
-      for (final product in items) {
-        final index = product.units.indexWhere(
-          (unit) => unit.barcode.trim() == barcode,
-        );
-        if (index >= 0) {
-          matchedProduct = product;
-          matchedUnitIndex = index;
-          break;
-        }
-      }
-
-      // unique_number is a separate product identifier, so it is a safe
-      // fallback only when it matches exactly. Never select an arbitrary
-      // search result for a barcode that was not found in a unit.
-      if (matchedProduct == null) {
+      bool matchProducts(List<ProductModel> items) {
         for (final product in items) {
-          if (product.uniqueNumber.trim() == barcode) {
+          final index = UnitBarcodeMatcher.findIndex(
+            product.units.map((unit) => unit.barcode),
+            barcode,
+          );
+          if (index >= 0) {
             matchedProduct = product;
-            break;
+            matchedUnitIndex = index;
+            return true;
           }
         }
+        return false;
       }
 
-      if (matchedProduct == null) {
-        _state = ScannerState.notFound;
-        _errorMessage = lang.t('no_unit_for_barcode', {'barcode': barcode});
+      var found = matchProducts(response.data!.items);
+      var catalogueExhausted = false;
+
+      // Compatibility fallback for backends whose text search excludes the
+      // barcode stored in product units. Bounded to avoid an unbounded scan
+      // over a potentially huge supermarket catalogue. Definitive support
+      // needs a documented indexed barcode endpoint/search filter on server.
+      if (!found) {
+        const maxFallbackPages = 15;
+        for (var page = 1; page <= maxFallbackPages; page++) {
+          final listing = await _productRepository.getProducts(page: page);
+          if (!listing.isSuccess || listing.data == null) {
+            _state = ScannerState.error;
+            _errorMessage = lang.t('product_search_error_retry');
+            _scannedProduct = null;
+            _selectedUnit = null;
+            update();
+            return null;
+          }
+          found = matchProducts(listing.data!.items);
+          if (!listing.data!.meta.hasNext || listing.data!.items.isEmpty) {
+            catalogueExhausted = true;
+          }
+          if (found || catalogueExhausted) break;
+        }
+      }
+
+      final product = matchedProduct;
+      if (!found || product == null) {
+        // When the fallback hit its safety cap, the result is inconclusive.
+        // Do not falsely claim the backend contains no matching unit.
+        _state =
+            catalogueExhausted ? ScannerState.notFound : ScannerState.error;
+        _errorMessage = catalogueExhausted
+            ? lang.t('no_unit_for_barcode', {'barcode': barcode})
+            : lang.t('barcode_search_incomplete');
         _scannedProduct = null;
         _selectedUnit = null;
         update();
         return null;
       }
 
-      if (matchedProduct.units.isNotEmpty) {
-        _selectedUnitIndex = matchedUnitIndex < matchedProduct.units.length
-            ? matchedUnitIndex
-            : 0;
-        _selectedUnit = matchedProduct.units[_selectedUnitIndex];
+      if (product.units.isNotEmpty) {
+        _selectedUnitIndex =
+            matchedUnitIndex < product.units.length ? matchedUnitIndex : 0;
+        _selectedUnit = product.units[_selectedUnitIndex];
       } else {
         _selectedUnitIndex = 0;
         _selectedUnit = null;
       }
 
-      _scannedProduct = matchedProduct;
+      _scannedProduct = product;
       _state = ScannerState.found;
       _errorMessage = null;
       update();
-      return matchedProduct;
+      return product;
     } catch (e) {
       _state = ScannerState.error;
       _errorMessage = lang.t('product_search_error_retry');

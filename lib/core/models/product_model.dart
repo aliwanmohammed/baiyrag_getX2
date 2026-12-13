@@ -1,4 +1,4 @@
-import 'package:bhm_supermarket/features/products/models/product_unit_model.dart';
+import 'package:kafo_hypermarket/features/products/models/product_unit_model.dart';
 import '../utils/json_parser.dart';
 
 class ProductModel {
@@ -81,7 +81,6 @@ class ProductModel {
       json['units'],
       ProductUnitModel.fromJson,
     );
-
 
     final parsedImages = <String>[];
     final rawImages = json['images'];

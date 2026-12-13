@@ -1,12 +1,12 @@
-import 'package:bhm_supermarket/core/widgets/app_page_header.dart';
+import 'package:kafo_hypermarket/core/widgets/app_page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../app/localization/language_controller.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_spacing.dart';
+import 'package:kafo_hypermarket/core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/tokens/app_radius.dart';
 import '../../../core/design_system/patterns/app_responsive.dart';
 import '../../../core/design_system/components/app_icon.dart';
@@ -16,9 +16,9 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-  return GetBuilder<ThemeController>(
-    builder: (_) => GetBuilder<LanguageController>(
-    builder: (_) => _buildGetX0(context)));
+    return GetBuilder<ThemeController>(
+        builder: (_) => GetBuilder<LanguageController>(
+            builder: (_) => _buildGetX0(context)));
   }
 
   Widget _buildGetX0(BuildContext context) {
@@ -41,24 +41,30 @@ class SettingsScreen extends StatelessWidget {
                 color: colorScheme.primary,
                 size: AppIconSize.medium,
               ),
-              title: Text(lang.t('dark_mode'), style: AppTypography.titleMedium),
+              title:
+                  Text(lang.t('dark_mode'), style: AppTypography.titleMedium),
               subtitle: Text(
                 theme.isDark ? lang.t('enabled') : lang.t('disabled'),
-                style: AppTypography.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant),
+                style: AppTypography.bodyMedium
+                    .copyWith(color: colorScheme.onSurfaceVariant),
               ),
               value: theme.isDark,
               activeThumbColor: colorScheme.primary,
               onChanged: theme.setDark,
-              contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.xs),
             ),
             ListTile(
-              leading: AppIcon(Icons.language, color: colorScheme.primary, size: AppIconSize.medium),
+              leading: AppIcon(Icons.language,
+                  color: colorScheme.primary, size: AppIconSize.medium),
               title: Text(lang.t('language'), style: AppTypography.titleMedium),
               subtitle: Text(
                 lang.isArabic ? lang.t('arabic') : lang.t('english'),
-                style: AppTypography.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant),
+                style: AppTypography.bodyMedium
+                    .copyWith(color: colorScheme.onSurfaceVariant),
               ),
-              contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               trailing: ToggleButtons(
                 borderRadius: AppRadius.mdRadius,
                 isSelected: [lang.isArabic, lang.isEnglish],
@@ -68,17 +74,21 @@ class SettingsScreen extends StatelessWidget {
                 onPressed: (i) => i == 0 ? lang.setArabic() : lang.setEnglish(),
                 children: [
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                    padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                     child: Text(
                       'ع',
-                      style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.bold),
+                      style: AppTypography.titleMedium
+                          .copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                    padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                     child: Text(
                       'EN',
-                      style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.bold),
+                      style: AppTypography.titleMedium
+                          .copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -94,9 +104,14 @@ class SettingsScreen extends StatelessWidget {
                 color: colorScheme.primary,
                 size: AppIconSize.medium,
               ),
-              title: Text(lang.t('notifications'), style: AppTypography.titleMedium),
-              trailing: AppIcon(Icons.chevron_left, color: colorScheme.outline, size: AppIconSize.medium, directionSensitive: true),
-              contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              title: Text(lang.t('notifications'),
+                  style: AppTypography.titleMedium),
+              trailing: AppIcon(Icons.chevron_left,
+                  color: colorScheme.outline,
+                  size: AppIconSize.medium,
+                  directionSensitive: true),
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               onTap: () => context.push(AppRoutes.notifications),
             ),
             ListTile(
@@ -105,9 +120,14 @@ class SettingsScreen extends StatelessWidget {
                 color: colorScheme.primary,
                 size: AppIconSize.medium,
               ),
-              title: Text(lang.t('delivery_addresses'), style: AppTypography.titleMedium),
-              trailing: AppIcon(Icons.chevron_left, color: colorScheme.outline, size: AppIconSize.medium, directionSensitive: true),
-              contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              title: Text(lang.t('delivery_addresses'),
+                  style: AppTypography.titleMedium),
+              trailing: AppIcon(Icons.chevron_left,
+                  color: colorScheme.outline,
+                  size: AppIconSize.medium,
+                  directionSensitive: true),
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               onTap: () => context.push(AppRoutes.addresses),
             ),
             Divider(height: AppSpacing.xl),
@@ -115,10 +135,15 @@ class SettingsScreen extends StatelessWidget {
             // معلومات
             _SectionHeader(lang.t('information')),
             ListTile(
-              leading: AppIcon(Icons.info_outline, color: colorScheme.primary, size: AppIconSize.medium),
+              leading: AppIcon(Icons.info_outline,
+                  color: colorScheme.primary, size: AppIconSize.medium),
               title: Text(lang.t('about_us'), style: AppTypography.titleMedium),
-              trailing: AppIcon(Icons.chevron_left, color: colorScheme.outline, size: AppIconSize.medium, directionSensitive: true),
-              contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              trailing: AppIcon(Icons.chevron_left,
+                  color: colorScheme.outline,
+                  size: AppIconSize.medium,
+                  directionSensitive: true),
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               onTap: () => context.push(AppRoutes.aboutUs),
             ),
             ListTile(
@@ -127,9 +152,14 @@ class SettingsScreen extends StatelessWidget {
                 color: colorScheme.primary,
                 size: AppIconSize.medium,
               ),
-              title: Text(lang.t('privacy_policy'), style: AppTypography.titleMedium),
-              trailing: AppIcon(Icons.chevron_left, color: colorScheme.outline, size: AppIconSize.medium, directionSensitive: true),
-              contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              title: Text(lang.t('privacy_policy'),
+                  style: AppTypography.titleMedium),
+              trailing: AppIcon(Icons.chevron_left,
+                  color: colorScheme.outline,
+                  size: AppIconSize.medium,
+                  directionSensitive: true),
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               onTap: () => context.push(AppRoutes.privacyPolicy),
             ),
             ListTile(
@@ -139,24 +169,33 @@ class SettingsScreen extends StatelessWidget {
                 size: AppIconSize.medium,
               ),
               title: Text(lang.t('terms'), style: AppTypography.titleMedium),
-              trailing: AppIcon(Icons.chevron_left, color: colorScheme.outline, size: AppIconSize.medium, directionSensitive: true),
-              contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              trailing: AppIcon(Icons.chevron_left,
+                  color: colorScheme.outline,
+                  size: AppIconSize.medium,
+                  directionSensitive: true),
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               onTap: () => context.push(AppRoutes.termsOfUse),
             ),
             Divider(height: AppSpacing.xl),
 
             // الإصدار
             ListTile(
-              leading: AppIcon(Icons.info_outline, color: colorScheme.onSurfaceVariant, size: AppIconSize.medium),
+              leading: AppIcon(Icons.info_outline,
+                  color: colorScheme.onSurfaceVariant,
+                  size: AppIconSize.medium),
               title: Text(
                 lang.t('app_version'),
-                style: AppTypography.titleMedium.copyWith(color: colorScheme.onSurfaceVariant),
+                style: AppTypography.titleMedium
+                    .copyWith(color: colorScheme.onSurfaceVariant),
               ),
               trailing: Text(
                 'v1.0.0',
-                style: AppTypography.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant),
+                style: AppTypography.bodyMedium
+                    .copyWith(color: colorScheme.onSurfaceVariant),
               ),
-              contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.xs),
             ),
           ],
         ),
@@ -171,7 +210,8 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(AppSpacing.md, AppSpacing.lg, AppSpacing.md, AppSpacing.xs),
+      padding: EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.md, AppSpacing.lg, AppSpacing.md, AppSpacing.xs),
       child: Text(
         title,
         style: AppTypography.labelLarge.copyWith(
