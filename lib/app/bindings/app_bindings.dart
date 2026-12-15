@@ -21,6 +21,9 @@ import '../../features/onboarding/controllers/onboarding_controller.dart';
 import '../../features/splash/controllers/splash_controller.dart';
 import '../../features/notifications/controllers/notification_controller.dart';
 import '../../features/orders/controllers/orders_controller.dart';
+import '../../features/points/controllers/points_controller.dart';
+import '../../features/points/data/repositories/mock_points_repository.dart';
+import '../../features/points/domain/repositories/points_repository.dart';
 import '../../features/products/controllers/product_controller.dart';
 import '../../features/profile/controllers/profile_controller.dart';
 import '../../features/search/controllers/product_search_controller.dart';
@@ -166,6 +169,21 @@ class AppBindings extends Bindings {
 
     Get.lazyPut<BarcodeScannerController>(
       () => BarcodeScannerController(Get.find()),
+      fenix: true,
+    );
+
+    // Loyalty points / wallet. Local mock until the API exists: swap the
+    // repository below for `ApiPointsRepository` and flip
+    // `AppFeatures.pointsApiReady` (see core/config/app_features.dart).
+    Get.lazyPut<PointsRepository>(
+      () => const MockPointsRepository(),
+      fenix: true,
+    );
+    Get.lazyPut<PointsController>(
+      () => PointsController(
+        Get.find<PointsRepository>(),
+        Get.find<AuthController>(),
+      ),
       fenix: true,
     );
   }

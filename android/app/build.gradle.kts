@@ -13,20 +13,34 @@ if (signingPropertiesFile.exists()) {
     FileInputStream(signingPropertiesFile).use { signingProperties.load(it) }
 }
 
-// Only a release build requires production signing. Never package secrets.
-val releaseRequested = gradle.startParameter.taskNames.any {
-    it.contains("release", ignoreCase = true)
+// ───────────── Release signing (secrets stay OUT of the project) ─────────────
+// The upload keystore and key.properties are created on release day, kept
+// outside Git/ZIP, and never shared. Until then:
+//   * Debug builds never need them.
+//   * `flutter run --release` / `flutter build apk --release` still work: they
+//     are signed with the DEBUG key (fine for local testing, rejected by stores).
+//   * `flutter build appbundle --release` (the store upload) FAILS loudly if
+//     the real keys are missing, so a debug-signed bundle can never be produced
+//     by accident.
+val taskNames = gradle.startParameter.taskNames
+val releaseRequested = taskNames.any { it.contains("release", ignoreCase = true) }
+val storeBundleRequested = taskNames.any {
+    it.contains("bundle", ignoreCase = true) && it.contains("release", ignoreCase = true)
 }
-if (releaseRequested) {
-    val keys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
-    val missing = keys.filter { signingProperties.getProperty(it).isNullOrBlank() }
-    if (!signingPropertiesFile.exists() || missing.isNotEmpty()) {
-        throw GradleException("Release signing requires android/key.properties with storeFile, storePassword, keyAlias, keyPassword.")
-    }
-    val keystore = file(signingProperties.getProperty("storeFile"))
-    if (!keystore.isFile) {
-        throw GradleException("Release signing keystore file not found relative to android/app.")
-    }
+val requiredSigningKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val hasReleaseKeys: Boolean = signingPropertiesFile.exists() &&
+    requiredSigningKeys.all { !signingProperties.getProperty(it).isNullOrBlank() } &&
+    file(signingProperties.getProperty("storeFile")).isFile
+
+if (storeBundleRequested && !hasReleaseKeys) {
+    throw GradleException(
+        "Store release build blocked: android/key.properties (storeFile, storePassword, " +
+            "keyAlias, keyPassword) and the keystore file are missing. " +
+            "Create the upload key on release day (see android/key.properties.example)."
+    )
+}
+if (releaseRequested && !hasReleaseKeys) {
+    logger.warn("WARNING: no release keystore found - this release build is signed with the DEBUG key (local testing only).")
 }
 
 android {
@@ -77,7 +91,11 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasReleaseKeys) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
 
             // R8 code shrinking/obfuscation + resource shrinking.
             // Rules live in proguard-rules.pro. ALWAYS smoke-test a release

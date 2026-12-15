@@ -52,7 +52,7 @@ class AppCachedImage extends StatelessWidget {
       return imageUrl;
     }
 
-    return 'https://backend-albarqy.onrender.com/storage/$imageUrl';
+    return 'https://kfo-tm.cloud/storage/$imageUrl';
   }
 
   @override

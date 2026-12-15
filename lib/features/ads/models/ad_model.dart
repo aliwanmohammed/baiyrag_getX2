@@ -118,28 +118,28 @@ class AdModel {
     if (image.startsWith('http://localhost/')) {
       return image.replaceFirst(
         'http://localhost',
-        'https://backend-albarqy.onrender.com',
+        'https://kfo-tm.cloud',
       );
     }
 
     if (image.startsWith('https://localhost/')) {
       return image.replaceFirst(
         'https://localhost',
-        'https://backend-albarqy.onrender.com',
+        'https://kfo-tm.cloud',
       );
     }
 
     if (image.startsWith('http://127.0.0.1/')) {
       return image.replaceFirst(
         'http://127.0.0.1',
-        'https://backend-albarqy.onrender.com',
+        'https://kfo-tm.cloud',
       );
     }
 
     if (image.startsWith('https://127.0.0.1/')) {
       return image.replaceFirst(
         'https://127.0.0.1',
-        'https://backend-albarqy.onrender.com',
+        'https://kfo-tm.cloud',
       );
     }
 

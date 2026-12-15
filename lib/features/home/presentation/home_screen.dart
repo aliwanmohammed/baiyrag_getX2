@@ -91,6 +91,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: SizedBox(
                       height: sheetTop,
                       child: SafeArea(
+                        // Only the top (status bar) inset is already part of
+                        // `sheetTop`. Keeping the bottom inset here stole ~24dp
+                        // and made the greeting overflow (log: max height 40).
+                        bottom: false,
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(
                             AppSpacing.lg,

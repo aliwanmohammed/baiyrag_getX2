@@ -34,7 +34,7 @@ class CategoryModel {
       return image;
     }
 
-    return 'https://backend-albarqy.onrender.com/storage/$image';
+    return 'https://kfo-tm.cloud/storage/$image';
   }
 
   factory CategoryModel.fromJson(
